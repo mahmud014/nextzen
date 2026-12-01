@@ -1,0 +1,237 @@
+export type Product = {
+  slug: string;
+  name: string;
+  brand: string;
+  category: string;
+  price: number;
+  oldPrice: number;
+  rating: number;
+  reviews: number;
+  emoji: string;
+  tile: string;
+  features: string[];
+  description: string;
+  tags: string[];
+  flash?: boolean;
+  sold?: number;
+  claimed?: number;
+};
+
+export const PRODUCTS: Product[] = [
+  {
+    slug: "ugreen-65w-gan-fast-charger",
+    name: "UGREEN 65W GaN Fast Charger (3-Port USB-C & USB-A Fast Adapter)",
+    brand: "UGREEN",
+    category: "Chargers",
+    price: 2490,
+    oldPrice: 3100,
+    rating: 4.9,
+    reviews: 210,
+    emoji: "🔌",
+    tile: "from-orange-50 to-amber-100",
+    features: ["3-Port Type-C & USB-A", "Foldable Pins", "PD 3.0 Fast Charging"],
+    description:
+      "Charge a laptop, phone and tablet at the same time with GaN III technology. The 65W output fast-charges a MacBook or any USB-C laptop, while the compact foldable design fits any travel bag.",
+    tags: ["trending", "best"],
+    flash: true,
+    sold: 118,
+    claimed: 78,
+  },
+  {
+    slug: "anker-powercore-20000mah",
+    name: "Anker PowerCore 20,000mAh PD Fast-Charging Power Bank",
+    brand: "Anker",
+    category: "Power Banks",
+    price: 3950,
+    oldPrice: 4600,
+    rating: 4.8,
+    reviews: 145,
+    emoji: "🔋",
+    tile: "from-sky-50 to-blue-100",
+    features: ["20W Power Delivery", "Dual USB Output", "Airline Approved"],
+    description:
+      "A huge 20,000mAh capacity that charges an average phone 4-5 times. Power Delivery fast charging, dual output and Anker's MultiProtect safety system in a travel-ready body.",
+    tags: ["trending", "best"],
+  },
+  {
+    slug: "apple-airpods-pro-2nd-gen",
+    name: "Apple AirPods Pro (2nd Gen) with USB-C MagSafe Charging Case",
+    brand: "Apple",
+    category: "Audio",
+    price: 18990,
+    oldPrice: 24500,
+    rating: 4.9,
+    reviews: 128,
+    emoji: "🎧",
+    tile: "from-slate-50 to-gray-200",
+    features: ["Active Noise Cancellation", "Adaptive Audio", "H2 Chip"],
+    description:
+      "Up to 2x more noise cancelling than the previous generation, adaptive transparency and personalised spatial audio. USB-C MagSafe case with up to 30 hours of total listening time.",
+    tags: ["trending"],
+    flash: true,
+    sold: 42,
+    claimed: 84,
+  },
+  {
+    slug: "baseus-blade-100w-power-bank",
+    name: "Baseus Blade 100W Ultra-Thin Laptop Power Bank (20000mAh)",
+    brand: "Baseus",
+    category: "Power Banks",
+    price: 5490,
+    oldPrice: 6500,
+    rating: 4.7,
+    reviews: 89,
+    emoji: "🔋",
+    tile: "from-violet-50 to-purple-100",
+    features: ["100W Laptop PD", "Digital Status Screen", "18mm Slim Design"],
+    description:
+      "A laptop-grade 100W power bank only 18mm thin. Dual Type-C and dual USB ports with a smart digital display showing remaining power, voltage and current in real time.",
+    tags: ["new"],
+  },
+  {
+    slug: "ugreen-nexode-100w-desktop-charger",
+    name: "UGREEN Nexode 100W 4-Port GaN Desktop Charger Adapter",
+    brand: "UGREEN",
+    category: "Chargers",
+    price: 4890,
+    oldPrice: 5800,
+    rating: 4.9,
+    reviews: 176,
+    emoji: "🔌",
+    tile: "from-orange-50 to-red-100",
+    features: ["3 USB-C + 1 USB-A", "MacBook Pro Fast Charging", "GaN II Technology"],
+    description:
+      "One desktop station for everything: 100W total output across 4 ports fast-charges two laptops and two phones together, with intelligent power distribution and full safety protection.",
+    tags: ["trending", "best"],
+  },
+  {
+    slug: "amazfit-active-smartwatch",
+    name: "Amazfit Active Smartwatch 1.75\" HD AMOLED Bluetooth Calling",
+    brand: "Amazfit",
+    category: "Wearables",
+    price: 7490,
+    oldPrice: 9800,
+    rating: 4.6,
+    reviews: 73,
+    emoji: "⌚",
+    tile: "from-emerald-50 to-teal-100",
+    features: ["AI Fitness Coach", "5 ATM Waterproof", "Heart & SpO2 Tracking"],
+    description:
+      "A bright 1.75-inch AMOLED display, Bluetooth calling and up to 14 days of battery life. Tracks heart rate, SpO2, sleep and 120+ sport modes with an AI-powered fitness coach.",
+    tags: ["new"],
+    flash: true,
+    sold: 37,
+    claimed: 62,
+  },
+  {
+    slug: "jbl-tune-230nc-earbuds",
+    name: "JBL Tune 230NC TWS True Wireless Earbuds with Pure Bass Sound",
+    brand: "JBL",
+    category: "Audio",
+    price: 6290,
+    oldPrice: 7500,
+    rating: 4.7,
+    reviews: 95,
+    emoji: "🎧",
+    tile: "from-rose-50 to-pink-100",
+    features: ["JBL Pure Bass Sound", "40 Hours Playtime", "IPX4 Water Resistant"],
+    description:
+      "Active noise cancelling with JBL's signature Pure Bass sound, 4 microphones for crystal-clear calls and up to 40 hours of combined playtime with the charging case.",
+    tags: ["trending"],
+  },
+  {
+    slug: "logitech-mx-master-3s",
+    name: "Logitech MX Master 3S Performance Wireless Mouse",
+    brand: "Logitech",
+    category: "Accessories",
+    price: 10990,
+    oldPrice: 12500,
+    rating: 4.8,
+    reviews: 167,
+    emoji: "🖱️",
+    tile: "from-slate-50 to-slate-200",
+    features: ["8K DPI Sensor", "Quiet Clicks", "70-Day Battery Life"],
+    description:
+      "The master series mouse for creators and coders: an 8K DPI sensor that tracks even on glass, quiet clicks, MagSpeed scrolling and Flow cross-computer control.",
+    tags: ["best"],
+  },
+  {
+    slug: "baseus-blade-magnetic-10000mah",
+    name: "Baseus Blade Magnetic 10000mAh Wireless Power Bank (20W PD)",
+    brand: "Baseus",
+    category: "Power Banks",
+    price: 3290,
+    oldPrice: 4800,
+    rating: 4.8,
+    reviews: 94,
+    emoji: "🧲",
+    tile: "from-indigo-50 to-blue-100",
+    features: ["MagSafe Magnetic Snap", "Wireless 15W + Wired 20W PD", "10,000mAh Capacity"],
+    description:
+      "Snaps perfectly onto MagSafe iPhones for wireless charging on the go, with a 20W wired PD option when you need speed. Slim metal body with a smart digital display.",
+    tags: ["new"],
+    flash: true,
+    sold: 61,
+    claimed: 92,
+  },
+  {
+    slug: "anker-511-nano-3-30w",
+    name: "Anker 511 Charger (Nano 3, 30W) USB-C Fast Charger",
+    brand: "Anker",
+    category: "Chargers",
+    price: 1690,
+    oldPrice: 2100,
+    rating: 4.7,
+    reviews: 88,
+    emoji: "🔌",
+    tile: "from-cyan-50 to-sky-100",
+    features: ["30W GaN Charging", "Ultra Compact", "ActiveShield Safety"],
+    description:
+      "A charger the size of a coin that delivers 30W — enough to fast-charge an iPhone or Galaxy to 50% in under 30 minutes. GaN technology with ActiveShield temperature control.",
+    tags: ["new"],
+  },
+  {
+    slug: "baseus-adaman-65w-20000mah",
+    name: "Baseus Adaman 65W 20,000mAh Metal Power Bank",
+    brand: "Baseus",
+    category: "Power Banks",
+    price: 3950,
+    oldPrice: 4600,
+    rating: 4.6,
+    reviews: 77,
+    emoji: "🔋",
+    tile: "from-zinc-50 to-neutral-200",
+    features: ["65W Two-Way Fast Charge", "Metal Body", "Digital Display"],
+    description:
+      "Premium metal-body power bank with 65W output — strong enough for laptops — and a digital battery display. Charges three devices at once with full protection.",
+    tags: ["trending"],
+  },
+  {
+    slug: "anker-543-usb-c-cable-140w",
+    name: "Anker 543 USB-C to USB-C Cable (140W) Braided Fast Charging Cable",
+    brand: "Anker",
+    category: "Accessories",
+    price: 990,
+    oldPrice: 1250,
+    rating: 4.8,
+    reviews: 156,
+    emoji: "🔗",
+    tile: "from-amber-50 to-yellow-100",
+    features: ["140W Fast Charging", "Braided Nylon", "4.8A High Current"],
+    description:
+      "A rugged braided USB-C cable rated for 140W — fast-charge even a 16-inch MacBook Pro. Built to survive 35,000+ bends with a lifetime-feel braided nylon jacket.",
+    tags: ["best"],
+  },
+];
+
+export function getProduct(slug: string): Product | undefined {
+  return PRODUCTS.find((p) => p.slug === slug);
+}
+
+export function discountPct(p: Product): number {
+  return Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100);
+}
+
+export function formatBDT(n: number): string {
+  return "৳ " + n.toLocaleString("en-US");
+}

@@ -1,4 +1,5 @@
 import NavBar from "@/components/layout/NavBar";
+import CartLink from "@/components/layout/CartLink";
 export default function Header() {
   return (
     <>
@@ -64,18 +65,7 @@ export default function Header() {
       <span className="text-[11px] font-medium mt-1">Wishlist</span>
       </a>
 
-      <a className="flex items-center gap-3 bg-brand-light/60 hover:bg-brand-light border border-orange-200/60 rounded-xl px-3 py-2 transition-all group" href="/cart">
-      <div className="relative">
-      <svg className="w-6 h-6 text-brand" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-      <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" strokeLinecap="round" strokeLinejoin="round"></path>
-      </svg>
-      <span className="absolute -top-2 -right-2 bg-brand text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">3</span>
-      </div>
-      <div className="text-left leading-none">
-      <span className="text-[10px] font-medium text-ink-muted block uppercase">Cart</span>
-      <span className="text-xs font-bold text-brand">৳ 4,550</span>
-      </div>
-      </a>
+      <CartLink />
 
       <div className="flex items-center gap-2.5 pl-3 border-l border-gray-200">
       <div className="w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center font-bold text-xs shadow-sm">
