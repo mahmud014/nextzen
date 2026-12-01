@@ -7,7 +7,7 @@ export default function HeroSection() {
     <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3 px-2">Tech Catalog</h3>
     <ul className="space-y-1 text-xs font-medium text-ink-secondary">
     <li>
-    <a className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-brand-light hover:text-brand transition-colors group" href="#">
+    <a className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-brand-light hover:text-brand transition-colors group" href="/shop">
     <span className="flex items-center gap-2.5">
     <svg className="w-4 h-4 text-gray-400 group-hover:text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
                       Mobile Accessories
@@ -16,7 +16,7 @@ export default function HeroSection() {
     </a>
     </li>
     <li>
-    <a className="flex items-center justify-between px-3 py-2 rounded-lg bg-brand-light/50 text-brand font-semibold transition-colors group" href="#">
+    <a className="flex items-center justify-between px-3 py-2 rounded-lg bg-brand-light/50 text-brand font-semibold transition-colors group" href="/shop">
     <span className="flex items-center gap-2.5">
     <svg className="w-4 h-4 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
                       Charging &amp; GaN Power
@@ -25,7 +25,7 @@ export default function HeroSection() {
     </a>
     </li>
     <li>
-    <a className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-brand-light hover:text-brand transition-colors group" href="#">
+    <a className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-brand-light hover:text-brand transition-colors group" href="/shop">
     <span className="flex items-center gap-2.5">
     <svg className="w-4 h-4 text-gray-400 group-hover:text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
                       Audio &amp; Headphones
@@ -34,7 +34,7 @@ export default function HeroSection() {
     </a>
     </li>
     <li>
-    <a className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-brand-light hover:text-brand transition-colors group" href="#">
+    <a className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-brand-light hover:text-brand transition-colors group" href="/shop">
     <span className="flex items-center gap-2.5">
     <svg className="w-4 h-4 text-gray-400 group-hover:text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
                       Smart Wearables
@@ -43,7 +43,7 @@ export default function HeroSection() {
     </a>
     </li>
     <li>
-    <a className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-brand-light hover:text-brand transition-colors group" href="#">
+    <a className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-brand-light hover:text-brand transition-colors group" href="/shop">
     <span className="flex items-center gap-2.5">
     <svg className="w-4 h-4 text-gray-400 group-hover:text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
                       Computer Accessories
@@ -52,7 +52,7 @@ export default function HeroSection() {
     </a>
     </li>
     <li>
-    <a className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-brand-light hover:text-brand transition-colors group" href="#">
+    <a className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-brand-light hover:text-brand transition-colors group" href="/shop">
     <span className="flex items-center gap-2.5">
     <svg className="w-4 h-4 text-gray-400 group-hover:text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
                       Cameras &amp; Action Gear
@@ -61,7 +61,7 @@ export default function HeroSection() {
     </a>
     </li>
     <li>
-    <a className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-brand-light hover:text-brand transition-colors group" href="#">
+    <a className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-brand-light hover:text-brand transition-colors group" href="/shop">
     <span className="flex items-center gap-2.5">
     <svg className="w-4 h-4 text-gray-400 group-hover:text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
                       Smart Home &amp; IoT
@@ -102,11 +102,11 @@ export default function HeroSection() {
               </p>
 
     <div className="flex items-center gap-4 pt-2">
-    <a className="px-7 py-3.5 bg-brand hover:bg-brand-hover text-white rounded-xl font-bold text-sm transition-all transform hover:-translate-y-0.5 shadow-glow flex items-center gap-2" href="#">
+    <a className="px-7 py-3.5 bg-brand hover:bg-brand-hover text-white rounded-xl font-bold text-sm transition-all transform hover:-translate-y-0.5 shadow-glow flex items-center gap-2" href="/shop">
     <span>Shop Now</span>
     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path d="M14 5l7 7m0 0l-7 7m7-7H3" strokeLinecap="round" strokeLinejoin="round"></path></svg>
     </a>
-    <a className="px-6 py-3.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white rounded-xl font-bold text-sm transition-all backdrop-blur-sm" href="#">
+    <a className="px-6 py-3.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white rounded-xl font-bold text-sm transition-all backdrop-blur-sm" href="/shop">
                   Explore Deals
                 </a>
     </div>

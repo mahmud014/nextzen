@@ -5,7 +5,7 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-8">
 
       <div className="flex items-center gap-8 shrink-0">
-      <a className="flex items-center gap-2.5 group" href="#">
+      <a className="flex items-center gap-2.5 group" href="/">
       <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand to-orange-500 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform duration-200">
       <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
       <path d="M13 10V3L4 14h7v7l9-11h-7z" strokeLinecap="round" strokeLinejoin="round"></path>
@@ -43,7 +43,7 @@ export default function Header() {
 
       <div className="flex items-center space-x-6 shrink-0">
 
-      <a className="flex flex-col items-center text-ink-secondary hover:text-brand transition-colors group relative" href="#">
+      <a className="flex flex-col items-center text-ink-secondary hover:text-brand transition-colors group relative" href="/compare">
       <div className="relative">
       <svg className="w-5 h-5 text-gray-700 group-hover:text-brand transition-colors" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
       <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" strokeLinecap="round" strokeLinejoin="round"></path>
@@ -53,7 +53,7 @@ export default function Header() {
       <span className="text-[11px] font-medium mt-1">Compare</span>
       </a>
 
-      <a className="flex flex-col items-center text-ink-secondary hover:text-brand transition-colors group relative" href="#">
+      <a className="flex flex-col items-center text-ink-secondary hover:text-brand transition-colors group relative" href="/wishlist">
       <div className="relative">
       <svg className="w-5 h-5 text-gray-700 group-hover:text-brand transition-colors" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
       <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" strokeLinecap="round" strokeLinejoin="round"></path>
@@ -63,7 +63,7 @@ export default function Header() {
       <span className="text-[11px] font-medium mt-1">Wishlist</span>
       </a>
 
-      <a className="flex items-center gap-3 bg-brand-light/60 hover:bg-brand-light border border-orange-200/60 rounded-xl px-3 py-2 transition-all group" href="#">
+      <a className="flex items-center gap-3 bg-brand-light/60 hover:bg-brand-light border border-orange-200/60 rounded-xl px-3 py-2 transition-all group" href="/cart">
       <div className="relative">
       <svg className="w-6 h-6 text-brand" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
       <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" strokeLinecap="round" strokeLinejoin="round"></path>
@@ -82,7 +82,7 @@ export default function Header() {
                 </div>
       <div className="text-left text-xs leading-tight">
       <span className="text-[10px] text-gray-500 block">Welcome,</span>
-      <a className="font-bold text-ink-primary hover:text-brand transition-colors" href="#">Rahim Ahmed</a>
+      <a className="font-bold text-ink-primary hover:text-brand transition-colors" href="/dashboard">Rahim Ahmed</a>
       </div>
       </div>
       </div>
@@ -100,20 +100,20 @@ export default function Header() {
       <span>Browse All Tech</span>
       <svg className="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
       </button>
-      <a className="px-4 py-3 text-brand font-bold border-b-2 border-brand" href="#">Home</a>
-      <a className="px-4 py-3 text-ink-secondary hover:text-brand hover:border-b-2 hover:border-brand transition-all" href="#">Shop</a>
-      <a className="px-4 py-3 text-ink-secondary hover:text-brand transition-colors flex items-center gap-1" href="#">
+      <a className="px-4 py-3 text-brand font-bold border-b-2 border-brand" href="/">Home</a>
+      <a className="px-4 py-3 text-ink-secondary hover:text-brand hover:border-b-2 hover:border-brand transition-all" href="/shop">Shop</a>
+      <a className="px-4 py-3 text-ink-secondary hover:text-brand transition-colors flex items-center gap-1" href="/shop">
                 Categories
                 <svg className="w-3 h-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
       </a>
-      <a className="px-4 py-3 text-brand hover:text-brand-hover transition-colors flex items-center gap-1.5 font-bold" href="#">
+      <a className="px-4 py-3 text-brand hover:text-brand-hover transition-colors flex items-center gap-1.5 font-bold" href="/shop">
       <svg className="w-4 h-4 fill-brand text-brand animate-pulse" viewBox="0 0 24 24">
       <path d="M12.75 3.03v.568c0 .334.148.65.405.864l1.173.978a3.75 3.75 0 011.232 3.28l-.082.65a1.5 1.5 0 00.98 1.611l.733.275a2.25 2.25 0 011.457 2.12v.182a4.5 4.5 0 01-2.072 3.805l-1.07.642a3 3 0 00-1.458 2.571v.203a3 3 0 01-.87 2.12l-.248.248a.75.75 0 01-1.06 0l-.248-.248a3 3 0 01-.87-2.12v-.203a3 3 0 00-1.458-2.571l-1.07-.642A4.5 4.5 0 016.25 15.44v-.182a2.25 2.25 0 011.457-2.12l.733-.275a1.5 1.5 0 00.98-1.611l-.082-.65a3.75 3.75 0 011.232-3.28l1.173-.978a1.125 1.125 0 00.405-.864V3.03z"></path>
       </svg>
                 Flash Deals
               </a>
-      <a className="px-4 py-3 text-ink-secondary hover:text-brand transition-colors" href="#">New Arrivals</a>
-      <a className="px-4 py-3 text-ink-secondary hover:text-brand transition-colors" href="#">Official Brands</a>
+      <a className="px-4 py-3 text-ink-secondary hover:text-brand transition-colors" href="/shop">New Arrivals</a>
+      <a className="px-4 py-3 text-ink-secondary hover:text-brand transition-colors" href="/shop">Official Brands</a>
       <a className="px-4 py-3 text-ink-secondary hover:text-brand transition-colors" href="#">Corporate Orders</a>
       </div>
 

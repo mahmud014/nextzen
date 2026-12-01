@@ -36,7 +36,7 @@ export default function FlashSale() {
     <div className="bg-brand text-white px-2 py-1 rounded-md animate-pulse">{pad(t.s)}</div>
     </div>
     </div>
-    <a className="text-xs font-bold text-brand hover:text-brand-hover flex items-center gap-1" href="#">
+    <a className="text-xs font-bold text-brand hover:text-brand-hover flex items-center gap-1" href="/shop">
               View All Flash Deals
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
     </a>
