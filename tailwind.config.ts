@@ -12,8 +12,16 @@ const config: Config = {
           DEFAULT: "#F0441E",
           hover: "#D93616",
           light: "#FFF1EC",
+          soft: "#FFF1EC",
           subtle: "#FDF3F0",
-          dark: "#B82808",
+          dark: "#D93616",
+        },
+        neutral: {
+          surface: "#F8F9FB",
+          dark: "#171717",
+          body: "#374151",
+          muted: "#6B7280",
+          border: "#E5E7EB",
         },
         surface: {
           DEFAULT: "#FFFFFF",

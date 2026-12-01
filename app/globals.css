@@ -14,3 +14,27 @@ body {
 .badge-ribbon {
   clip-path: polygon(0 0, 100% 0, 85% 100%, 0% 100%);
 }
+
+/* Price range slider thumb (from Shop design) */
+input[type='range']::-webkit-slider-thumb {
+  pointer-events: all;
+  width: 16px;
+  height: 16px;
+  -webkit-appearance: none;
+  appearance: none;
+  background-color: #F0441E;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* Thin custom scrollbar (filter sidebar) */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #E5E7EB;
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #D1D5DB;
+}
