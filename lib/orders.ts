@@ -14,6 +14,7 @@ export interface Order {
   date: string; // ISO
   items: OrderItem[];
   subtotal: number;
+  discount?: number;
   delivery: number;
   total: number;
   payment: string;

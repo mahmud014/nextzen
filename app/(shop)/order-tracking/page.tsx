@@ -188,6 +188,14 @@ export default function OrderTrackingPage() {
                 </span>
               </div>
             ))}
+            {(order.discount ?? 0) > 0 && (
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-500">Coupon discount</span>
+                <span className="font-bold text-emerald-600">
+                  − {format(order.discount ?? 0)}
+                </span>
+              </div>
+            )}
             <div className="flex justify-between text-sm pt-2 border-t border-dashed border-gray-100">
               <span className="text-gray-500">Delivery</span>
               <span className="font-bold text-gray-900">

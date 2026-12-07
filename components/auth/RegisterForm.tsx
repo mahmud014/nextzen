@@ -28,6 +28,7 @@ export default function RegisterForm() {
   const [confirm, setConfirm] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
 
   const strength = strengthOf(password);
 
@@ -58,6 +59,11 @@ export default function RegisterForm() {
 
   return (
     <form className="flex flex-col gap-space-md" onSubmit={submit}>
+      {info && (
+        <p className="p-3 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-xs font-semibold">
+          {info}
+        </p>
+      )}
       {error && (
         <p className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
           {error}
@@ -146,7 +152,11 @@ export default function RegisterForm() {
         <label className="flex items-start gap-space-sm cursor-pointer select-none">
           <input defaultChecked className="mt-1 w-4 h-4 text-primary accent-primary rounded cursor-pointer" required type="checkbox" />
           <span className="font-body-sm text-body-sm text-on-surface-variant">
-            I agree to NextZen <a className="text-primary hover:underline font-semibold" href="#">Terms of Service</a>, <a className="text-primary hover:underline font-semibold" href="#">Privacy Policy</a> &amp; <a className="text-primary hover:underline font-semibold" href="#">Warranty Guidelines</a>.
+            I agree to NextZen{" "}
+            <button type="button" className="text-primary hover:underline font-semibold" onClick={() => setInfo("The full Terms of Service, Privacy Policy and Warranty Guidelines pages will be published with the official store launch. In short: 7-day easy replacement for defective items, official brand warranty where applicable, and your data is never sold.")}>
+              Terms of Service, Privacy Policy &amp; Warranty Guidelines
+            </button>
+            .
           </span>
         </label>
         <label className="flex items-start gap-space-sm cursor-pointer select-none">

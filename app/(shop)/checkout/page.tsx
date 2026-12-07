@@ -47,7 +47,23 @@ export default function CheckoutPage() {
     }
   }, []);
   const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_ABOVE ? 0 : SHIPPING_FEE;
-  const total = subtotal + shipping;
+  const [coupon, setCoupon] = useState("");
+  const [couponMsg, setCouponMsg] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState("");
+  const discount =
+    appliedCoupon === "WELCOME10" ? Math.round(subtotal * 0.1) : 0;
+  const total = subtotal - discount + shipping;
+
+  const applyCoupon = () => {
+    const code = coupon.trim().toUpperCase();
+    if (code === "WELCOME10") {
+      setAppliedCoupon(code);
+      setCouponMsg("WELCOME10 applied — 10% off your order!");
+    } else {
+      setAppliedCoupon("");
+      setCouponMsg("Invalid coupon code.");
+    }
+  };
 
   const placeOrder = () => {
     if (!name.trim() || !phone.trim() || !address.trim()) {
@@ -66,6 +82,7 @@ export default function CheckoutPage() {
         price: d.product.price,
       })),
       subtotal,
+      discount,
       delivery: shipping,
       total,
       payment: paymentLabel,
@@ -255,6 +272,31 @@ export default function CheckoutPage() {
                   {format(subtotal)}
                 </span>
               </div>
+              <div className="flex gap-2 pt-1">
+                <input
+                  value={coupon}
+                  onChange={(e) => setCoupon(e.target.value)}
+                  placeholder="Coupon code (try WELCOME10)"
+                  className="flex-1 border border-neutral-border rounded-lg px-3 py-2 text-xs"
+                />
+                <button
+                  onClick={applyCoupon}
+                  className="bg-neutral-dark text-white text-xs font-bold px-4 rounded-lg"
+                >
+                  Apply
+                </button>
+              </div>
+              {couponMsg && (
+                <p className={`text-[11px] font-semibold ${appliedCoupon ? "text-emerald-600" : "text-red-600"}`}>
+                  {couponMsg}
+                </p>
+              )}
+              {discount > 0 && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-neutral-muted">Coupon (WELCOME10)</span>
+                  <span className="font-bold text-emerald-600">− {format(discount)}</span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-neutral-muted">Delivery Charge</span>
                 {shipping === 0 ? (
