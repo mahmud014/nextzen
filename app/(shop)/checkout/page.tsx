@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart";
 import { useCurrency } from "@/lib/currency";
+import { getSession, getUserContact } from "@/lib/auth";
+import { createOrder, getProfile, saveProfile } from "@/lib/orders";
 
 const FREE_SHIPPING_ABOVE = 5000;
 const SHIPPING_FEE = 60;
@@ -21,12 +23,66 @@ export default function CheckoutPage() {
   const { format } = useCurrency();
   const router = useRouter();
   const [payment, setPayment] = useState("cod");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [city, setCity] = useState("Dhaka");
+  const [formError, setFormError] = useState("");
+
+  // Faster checkout: prefill from the account + last saved address.
+  useEffect(() => {
+    const session = getSession();
+    if (!session) return;
+    const contact = getUserContact(session.email);
+    if (contact) {
+      setName(contact.name);
+      setPhone(contact.phone.replace(/^\+880/, "0"));
+    }
+    const profile = getProfile(session.email);
+    if (profile) {
+      if (profile.address) setAddress(profile.address);
+      if (profile.city) setCity(profile.city);
+      if (profile.name) setName(profile.name);
+      if (profile.phone) setPhone(profile.phone);
+    }
+  }, []);
   const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_ABOVE ? 0 : SHIPPING_FEE;
   const total = subtotal + shipping;
 
   const placeOrder = () => {
+    if (!name.trim() || !phone.trim() || !address.trim()) {
+      setFormError("Please fill in your name, phone number and full address.");
+      return;
+    }
+    const session = getSession();
+    const email = session?.email ?? "guest";
+    const paymentLabel =
+      PAYMENTS.find((x) => x.id === payment)?.label ?? "Cash on Delivery";
+    const order = createOrder({
+      email,
+      items: detailed.map((d) => ({
+        name: d.product.name,
+        qty: d.qty,
+        price: d.product.price,
+      })),
+      subtotal,
+      delivery: shipping,
+      total,
+      payment: paymentLabel,
+      name: name.trim(),
+      phone: phone.trim(),
+      address: `${address.trim()}, ${city}`,
+    });
+    if (session) {
+      saveProfile(session.email, {
+        name: name.trim(),
+        phone: phone.trim(),
+        address: address.trim(),
+        city,
+      });
+    }
     clear();
-    router.push("/order-confirmation");
+    router.push(`/order-confirmation?id=${order.id}`);
   };
 
   return (
@@ -78,6 +134,8 @@ export default function CheckoutPage() {
                     required
                     placeholder="e.g. Rahim Ahmed"
                     className="w-full border border-neutral-border rounded-lg px-3 py-2.5 text-sm"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
                   />
                 </div>
                 <div>
@@ -88,6 +146,8 @@ export default function CheckoutPage() {
                     required
                     placeholder="01XXXXXXXXX"
                     className="w-full border border-neutral-border rounded-lg px-3 py-2.5 text-sm"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -98,13 +158,19 @@ export default function CheckoutPage() {
                     required
                     placeholder="House, Road, Area"
                     className="w-full border border-neutral-border rounded-lg px-3 py-2.5 text-sm"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
                   />
                 </div>
                 <div>
                   <label className="text-xs font-bold text-neutral-dark block mb-1.5">
                     City / District *
                   </label>
-                  <select className="w-full border border-neutral-border rounded-lg px-3 py-2.5 text-sm bg-white">
+                  <select
+                    className="w-full border border-neutral-border rounded-lg px-3 py-2.5 text-sm bg-white"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                  >
                     <option>Dhaka</option>
                     <option>Chattogram</option>
                     <option>Khulna</option>
@@ -206,6 +272,11 @@ export default function CheckoutPage() {
                 </span>
               </div>
             </div>
+            {formError && (
+              <p className="mt-5 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+                {formError}
+              </p>
+            )}
             <button
               onClick={placeOrder}
               className="w-full mt-5 py-3 bg-brand hover:bg-brand-hover text-white rounded-lg text-sm font-bold transition-colors"

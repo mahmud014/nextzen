@@ -122,3 +122,11 @@ export function registerUser(input: {
   writeUsers(users);
   return { ok: true, session: saveSession(user) };
 }
+
+export function getUserContact(
+  email: string
+): { name: string; phone: string } | null {
+  const all = [ADMIN_USER, ...readUsers()];
+  const user = all.find((u) => u.email.toLowerCase() === email.toLowerCase());
+  return user ? { name: user.name, phone: user.phone } : null;
+}

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { registerUser } from "@/lib/auth";
+import { addPoints } from "@/lib/orders";
 
 function strengthOf(pw: string): { score: number; label: string } {
   let score = 0;
@@ -50,6 +51,8 @@ export default function RegisterForm() {
       setError(res.error);
       return;
     }
+    // Advertised signup bonus: 150 TechPoints credited instantly.
+    addPoints(email.trim().toLowerCase(), 150);
     router.push("/dashboard");
   };
 
