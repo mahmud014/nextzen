@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useCart } from "@/lib/cart";
-import { formatBDT } from "@/lib/products";
+import { useCurrency } from "@/lib/currency";
 
 const FREE_SHIPPING_ABOVE = 5000;
 const SHIPPING_FEE = 60;
 
 export default function CartPage() {
   const { detailed, subtotal, count, setQty, remove, clear } = useCart();
+  const { format } = useCurrency();
   const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_ABOVE ? 0 : SHIPPING_FEE;
   const total = subtotal + shipping;
 
@@ -63,7 +64,7 @@ export default function CartPage() {
                     </h3>
                   </Link>
                   <p className="text-xs text-neutral-muted mt-0.5">
-                    {product.brand} · {formatBDT(product.price)} each
+                    {product.brand} · {format(product.price)} each
                   </p>
                   <div className="flex items-center gap-3 mt-2.5">
                     <div className="flex items-center border border-neutral-border rounded-lg overflow-hidden">
@@ -95,11 +96,11 @@ export default function CartPage() {
                 </div>
                 <div className="text-right shrink-0">
                   <p className="font-extrabold text-neutral-dark">
-                    {formatBDT(product.price * qty)}
+                    {format(product.price * qty)}
                   </p>
                   {product.oldPrice > product.price && (
                     <p className="text-xs text-neutral-muted line-through">
-                      {formatBDT(product.oldPrice * qty)}
+                      {format(product.oldPrice * qty)}
                     </p>
                   )}
                 </div>
@@ -129,7 +130,7 @@ export default function CartPage() {
               <div className="flex justify-between">
                 <span className="text-neutral-muted">Subtotal</span>
                 <span className="font-bold text-neutral-dark">
-                  {formatBDT(subtotal)}
+                  {format(subtotal)}
                 </span>
               </div>
               <div className="flex justify-between">
@@ -138,20 +139,20 @@ export default function CartPage() {
                   <span className="font-bold text-emerald-600">FREE</span>
                 ) : (
                   <span className="font-bold text-neutral-dark">
-                    {formatBDT(shipping)}
+                    {format(shipping)}
                   </span>
                 )}
               </div>
               {shipping > 0 && (
                 <p className="text-[11px] text-neutral-muted">
-                  Add {formatBDT(FREE_SHIPPING_ABOVE - subtotal)} more to get
+                  Add {format(FREE_SHIPPING_ABOVE - subtotal)} more to get
                   FREE delivery
                 </p>
               )}
               <div className="flex justify-between pt-3 border-t border-neutral-border text-base">
                 <span className="font-extrabold text-neutral-dark">Total</span>
                 <span className="font-extrabold text-brand">
-                  {formatBDT(total)}
+                  {format(total)}
                 </span>
               </div>
             </div>

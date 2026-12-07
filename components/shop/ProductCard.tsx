@@ -1,15 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import {
-  discountPct,
-  formatBDT,
-  type Product,
-} from "@/lib/products";
+import { discountPct, type Product } from "@/lib/products";
 import { useCart } from "@/lib/cart";
+import { useCurrency } from "@/lib/currency";
 
 export default function ProductCard({ product }: { product: Product }) {
   const { add } = useCart();
+  const { format } = useCurrency();
   return (
     <article className="bg-white rounded-xl border border-neutral-border overflow-hidden hover:shadow-card-hover transition group flex flex-col">
       <Link href={`/product/${product.slug}`} className="block">
@@ -49,10 +47,10 @@ export default function ProductCard({ product }: { product: Product }) {
         <div className="mt-auto pt-3 mt-4 border-t border-neutral-border">
           <div className="flex items-baseline gap-2">
             <span className="text-base font-extrabold text-neutral-dark">
-              {formatBDT(product.price)}
+              {format(product.price)}
             </span>
             <span className="text-xs text-neutral-muted line-through">
-              {formatBDT(product.oldPrice)}
+              {format(product.oldPrice)}
             </span>
             <span className="text-[10px] text-emerald-600 font-bold ml-auto">
               In Stock

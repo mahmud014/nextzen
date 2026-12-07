@@ -235,3 +235,24 @@ export function discountPct(p: Product): number {
 export function formatBDT(n: number): string {
   return "৳ " + n.toLocaleString("en-US");
 }
+
+export const CATEGORIES: string[] = Array.from(
+  new Set(PRODUCTS.map((p) => p.category))
+);
+
+export const BRANDS: string[] = Array.from(
+  new Set(PRODUCTS.map((p) => p.brand))
+);
+
+export const CATEGORY_EMOJI: Record<string, string> = {
+  Chargers: "🔌",
+  "Power Banks": "🔋",
+  Audio: "🎧",
+  Wearables: "⌚",
+  Accessories: "🖱️",
+  Cameras: "📷",
+};
+
+export function categoryCount(category: string): number {
+  return PRODUCTS.filter((p) => p.category === category).length;
+}

@@ -4,11 +4,11 @@ import { notFound } from "next/navigation";
 import {
   PRODUCTS,
   discountPct,
-  formatBDT,
   getProduct,
 } from "@/lib/products";
 import ProductCard from "@/components/shop/ProductCard";
 import ProductActions from "@/components/product/ProductActions";
+import PriceBlock from "@/components/product/PriceBlock";
 
 export function generateStaticParams() {
   return PRODUCTS.map((p) => ({ slug: p.slug }));
@@ -101,17 +101,7 @@ export default async function ProductPage({
             <span className="text-emerald-600 font-bold ml-2">● In Stock</span>
           </div>
 
-          <div className="flex items-baseline gap-3 mt-5 pb-5 border-b border-neutral-border">
-            <span className="text-3xl font-extrabold text-brand">
-              {formatBDT(product.price)}
-            </span>
-            <span className="text-lg text-neutral-muted line-through">
-              {formatBDT(product.oldPrice)}
-            </span>
-            <span className="bg-brand-light text-brand text-xs font-bold px-2 py-1 rounded-md">
-              Save {formatBDT(product.oldPrice - product.price)}
-            </span>
-          </div>
+          <PriceBlock product={product} />
 
           <ul className="mt-5 space-y-2">
             {product.features.map((f) => (

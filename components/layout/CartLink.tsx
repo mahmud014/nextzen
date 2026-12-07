@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useCart } from "@/lib/cart";
-import { formatBDT } from "@/lib/products";
+import { useCurrency } from "@/lib/currency";
 
 export default function CartLink() {
   const { count, subtotal } = useCart();
+  const { format } = useCurrency();
   return (
     <Link
       href="/cart"
@@ -36,7 +37,7 @@ export default function CartLink() {
           Cart
         </span>
         <span className="text-xs font-bold text-brand">
-          {formatBDT(subtotal)}
+          {format(subtotal)}
         </span>
       </div>
     </Link>

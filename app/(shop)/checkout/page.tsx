@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart";
-import { formatBDT } from "@/lib/products";
+import { useCurrency } from "@/lib/currency";
 
 const FREE_SHIPPING_ABOVE = 5000;
 const SHIPPING_FEE = 60;
@@ -18,6 +18,7 @@ const PAYMENTS = [
 
 export default function CheckoutPage() {
   const { detailed, subtotal, count, clear } = useCart();
+  const { format } = useCurrency();
   const router = useRouter();
   const [payment, setPayment] = useState("cod");
   const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_ABOVE ? 0 : SHIPPING_FEE;
@@ -176,7 +177,7 @@ export default function CheckoutPage() {
                     </p>
                   </div>
                   <span className="text-xs font-bold text-neutral-dark">
-                    {formatBDT(product.price * qty)}
+                    {format(product.price * qty)}
                   </span>
                 </div>
               ))}
@@ -185,7 +186,7 @@ export default function CheckoutPage() {
               <div className="flex justify-between">
                 <span className="text-neutral-muted">Subtotal</span>
                 <span className="font-bold text-neutral-dark">
-                  {formatBDT(subtotal)}
+                  {format(subtotal)}
                 </span>
               </div>
               <div className="flex justify-between">
@@ -194,14 +195,14 @@ export default function CheckoutPage() {
                   <span className="font-bold text-emerald-600">FREE</span>
                 ) : (
                   <span className="font-bold text-neutral-dark">
-                    {formatBDT(shipping)}
+                    {format(shipping)}
                   </span>
                 )}
               </div>
               <div className="flex justify-between pt-3 border-t border-neutral-border text-base">
                 <span className="font-extrabold text-neutral-dark">Total</span>
                 <span className="font-extrabold text-brand">
-                  {formatBDT(total)}
+                  {format(total)}
                 </span>
               </div>
             </div>
@@ -209,7 +210,7 @@ export default function CheckoutPage() {
               onClick={placeOrder}
               className="w-full mt-5 py-3 bg-brand hover:bg-brand-hover text-white rounded-lg text-sm font-bold transition-colors"
             >
-              Place Order · {formatBDT(total)}
+              Place Order · {format(total)}
             </button>
             <p className="text-[11px] text-neutral-muted text-center mt-3">
               By placing the order you agree to our terms &amp; conditions.

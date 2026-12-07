@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { PRODUCTS, discountPct, formatBDT } from "@/lib/products";
+import { PRODUCTS, discountPct } from "@/lib/products";
 import { useCart } from "@/lib/cart";
+import { useCurrency } from "@/lib/currency";
 
 export default function FlashSale() {
   const { add } = useCart();
+  const { format } = useCurrency();
   const [t, setT] = useState({ h: 2, m: 14, s: 36 });
   useEffect(() => {
     const tick = () => {
@@ -31,7 +33,7 @@ export default function FlashSale() {
   const flash = PRODUCTS.filter((p) => p.flash);
 
   return (
-    <section className="max-w-[1320px] mx-auto w-full px-4 py-8">
+    <section id="flash-sale" className="max-w-[1320px] mx-auto w-full px-4 py-8 scroll-mt-32">
       <div className="flex flex-wrap items-center gap-4 mb-5">
         <h2 className="text-xl font-extrabold text-ink-primary flex items-center gap-2">
           <span className="text-brand">⚡</span> Flash Sale
@@ -94,10 +96,10 @@ export default function FlashSale() {
               </p>
               <div className="flex items-baseline gap-2 mt-2">
                 <span className="text-base font-extrabold text-brand">
-                  {formatBDT(p.price)}
+                  {format(p.price)}
                 </span>
                 <span className="text-xs text-neutral-muted line-through">
-                  {formatBDT(p.oldPrice)}
+                  {format(p.oldPrice)}
                 </span>
               </div>
               <div className="mt-3">
