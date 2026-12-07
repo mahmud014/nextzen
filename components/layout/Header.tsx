@@ -1,4 +1,5 @@
 import NavBar from "@/components/layout/NavBar";
+import AccountMenu from "@/components/auth/AccountMenu";
 import CartLink from "@/components/layout/CartLink";
 import SearchBar from "@/components/layout/SearchBar";
 export default function Header() {
@@ -50,15 +51,7 @@ export default function Header() {
 
       <CartLink />
 
-      <div className="flex items-center gap-2.5 pl-3 border-l border-gray-200">
-      <div className="w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center font-bold text-xs shadow-sm">
-                  RA
-                </div>
-      <div className="text-left text-xs leading-tight">
-      <span className="text-[10px] text-gray-500 block">Welcome,</span>
-      <a className="font-bold text-ink-primary hover:text-brand transition-colors" href="/dashboard">Rahim Ahmed</a>
-      </div>
-      </div>
+      <AccountMenu />
       </div>
       </div>
       </header>

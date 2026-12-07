@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import LoginForm from "@/components/auth/LoginForm";
 
 export const metadata: Metadata = {
   title: "Login | NextZen",
@@ -151,52 +153,9 @@ export default function Page() {
             </span>
 </div>
 
-<form className="space-y-space-md" id="nextzenLoginForm">
-
-<div>
-<label className="block font-label-md text-label-md text-on-surface font-semibold mb-1.5" htmlFor="loginIdentifier">
-                Email Address or Mobile Number
-              </label>
-<div className="relative flex items-center">
-<span className="material-symbols-outlined absolute left-3.5 text-on-surface-variant text-[20px] pointer-events-none">alternate_email</span>
-<input className="w-full h-11 pl-11 pr-4 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:shadow-md transition-all outline-none" id="loginIdentifier" placeholder="e.g. rahim@example.com or 017XXXXXXXX" required type="text" />
-</div>
-</div>
-
-<div>
-<div className="flex items-center justify-between mb-1.5">
-<label className="block font-label-md text-label-md text-on-surface font-semibold" htmlFor="loginPassword">
-                  Password
-                </label>
-<a className="font-label-sm text-label-sm text-primary hover:text-primary-container font-semibold transition-colors" href="#">
-                  Forgot Password?
-                </a>
-</div>
-<div className="relative flex items-center">
-<span className="material-symbols-outlined absolute left-3.5 text-on-surface-variant text-[20px] pointer-events-none">lock</span>
-<input className="w-full h-11 pl-11 pr-11 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:shadow-md transition-all outline-none" id="loginPassword" placeholder="••••••••••••" required type="password" />
-<button className="absolute right-3.5 text-on-surface-variant hover:text-on-surface p-1 rounded transition-colors focus:outline-none" id="togglePasswordBtn" title="Toggle visibility" type="button">
-<span className="material-symbols-outlined text-[20px]" id="eyeIcon">visibility</span>
-</button>
-</div>
-</div>
-
-<div className="flex items-center justify-between py-1">
-<label className="flex items-center gap-2.5 cursor-pointer select-none">
-<input defaultChecked className="w-4 h-4 rounded text-primary accent-primary cursor-pointer" type="checkbox" />
-<span className="font-body-sm text-body-sm text-on-surface-variant">Remember this device for 30 days</span>
-</label>
-<span className="inline-flex items-center gap-1 font-label-sm text-label-sm text-tertiary font-semibold">
-<span className="material-symbols-outlined text-[15px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified_user</span>
-                Secure Session
-              </span>
-</div>
-
-<button className="w-full h-12 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-headline-md text-headline-md font-bold tracking-wide shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-space-sm active:scale-[0.99] mt-space-sm cursor-pointer" id="loginSubmitBtn" type="submit">
-<span>Sign In to NextZen</span>
-<span className="material-symbols-outlined text-[20px]">arrow_forward</span>
-</button>
-</form>
+<Suspense fallback={null}>
+<LoginForm />
+</Suspense>
 
 <div className="mt-space-md p-space-sm rounded-lg bg-surface-container-low flex items-center justify-center gap-space-xs text-on-surface-variant">
 <span className="material-symbols-outlined text-[16px] text-tertiary">lock_reset</span>
