@@ -17,7 +17,9 @@ export default function ShopPage() {
       <ShopHeader />
       <main className="max-w-[1320px] mx-auto w-full px-4 py-6 flex-1">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
-          <FilterSidebar />
+          <Suspense fallback={<aside className="lg:col-span-1" />}>
+            <FilterSidebar />
+          </Suspense>
           <Suspense fallback={<div className="lg:col-span-3" />}>
             <ProductGrid />
           </Suspense>

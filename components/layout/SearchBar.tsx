@@ -1,34 +1,63 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CATEGORIES, CATEGORY_EMOJI } from "@/lib/products";
+import { CATEGORIES, CATEGORY_EMOJI, PRODUCTS } from "@/lib/products";
+import { useCurrency } from "@/lib/currency";
 import { useLanguage } from "@/lib/language";
 
 export default function SearchBar() {
   const router = useRouter();
   const { t } = useLanguage();
+  const { format } = useCurrency();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
-  const [open, setOpen] = useState(false);
+  const [catOpen, setCatOpen] = useState(false);
+  const [sugOpen, setSugOpen] = useState(false);
+
+  const suggestions = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    const tokens = q.split(/\s+/).filter(Boolean);
+    return PRODUCTS.filter((p) => {
+      if (category && p.category !== category) return false;
+      const haystack =
+        `${p.name} ${p.brand} ${p.category} ${p.features.join(" ")}`.toLowerCase();
+      return tokens.every((tk) => haystack.includes(tk));
+    }).slice(0, 6);
+  }, [query, category]);
+
+  const goShop = () => {
+    const params = new URLSearchParams();
+    if (query.trim()) params.set("q", query.trim());
+    if (category) params.set("category", category);
+    const qs = params.toString();
+    setSugOpen(false);
+    setCatOpen(false);
+    router.push(qs ? `/shop?${qs}` : "/shop");
+  };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const params = new URLSearchParams();
-    if (query.trim()) params.set("q", query.trim());
-    if (category) params.set("cat", category);
-    const qs = params.toString();
-    router.push(qs ? `/search?${qs}` : "/search");
+    goShop();
   };
 
+  const showPanel = sugOpen && query.trim().length > 0;
+
   return (
-    <div className="flex-1 max-w-2xl">
-      <form className="relative flex items-center" onSubmit={submit}>
+    <div className="flex-1 max-w-2xl relative">
+      {showPanel && (
+        <div
+          className="fixed inset-0 z-40 cursor-default"
+          onClick={() => setSugOpen(false)}
+        />
+      )}
+      <form className="relative flex items-center z-50" onSubmit={submit}>
         <div className="relative inline-block text-left shrink-0">
           <button
             className="h-12 px-3.5 bg-gray-50 border border-r-0 border-gray-200 rounded-l-xl text-xs font-semibold text-ink-secondary hover:bg-gray-100 flex items-center gap-1.5 focus:outline-none"
             type="button"
-            onClick={() => setOpen((o) => !o)}
+            onClick={() => setCatOpen((o) => !o)}
           >
             <span>{category || t("allCategories")}</span>
             <svg
@@ -45,14 +74,14 @@ export default function SearchBar() {
               ></path>
             </svg>
           </button>
-          {open && (
+          {catOpen && (
             <div className="absolute left-0 top-full mt-1 w-52 bg-white border border-gray-200 rounded-xl shadow-card-hover z-50 py-1.5 text-left">
               <button
                 type="button"
                 className="w-full px-3.5 py-2 text-xs font-semibold text-ink-secondary hover:bg-brand-light hover:text-brand flex items-center gap-2"
                 onClick={() => {
                   setCategory("");
-                  setOpen(false);
+                  setCatOpen(false);
                 }}
               >
                 🛒 {t("allCategories")}
@@ -64,7 +93,7 @@ export default function SearchBar() {
                   className="w-full px-3.5 py-2 text-xs font-semibold text-ink-secondary hover:bg-brand-light hover:text-brand flex items-center gap-2"
                   onClick={() => {
                     setCategory(c);
-                    setOpen(false);
+                    setCatOpen(false);
                   }}
                 >
                   {CATEGORY_EMOJI[c] ?? "📦"} {c}
@@ -79,9 +108,12 @@ export default function SearchBar() {
           placeholder={t("searchPlaceholder")}
           type="text"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setSugOpen(true);
+          }}
+          onFocus={() => setSugOpen(true)}
         />
-
         <button
           className="absolute right-1 top-1 bottom-1 px-5 bg-brand hover:bg-brand-hover text-white rounded-lg flex items-center justify-center transition-colors shadow-sm"
           type="submit"
@@ -102,6 +134,50 @@ export default function SearchBar() {
           </svg>
         </button>
       </form>
+
+      {showPanel && (
+        <div className="absolute left-0 right-0 top-full mt-2 bg-white border border-gray-200 rounded-xl shadow-card-hover z-50 overflow-hidden">
+          {suggestions.length === 0 ? (
+            <p className="px-4 py-3 text-xs text-ink-muted">
+              কোনো product পাওয়া যায়নি — Enter চাপলে Shop-এ খুঁজে দেখতে পারো।
+            </p>
+          ) : (
+            suggestions.map((p) => (
+              <button
+                key={p.slug}
+                className="w-full flex items-center gap-3 px-3 py-2 hover:bg-brand-light text-left"
+                onClick={() => {
+                  setSugOpen(false);
+                  router.push(`/product/${p.slug}`);
+                }}
+              >
+                <span
+                  className={`w-10 h-10 rounded-lg bg-gradient-to-br ${p.tile} flex items-center justify-center text-xl shrink-0`}
+                >
+                  {p.emoji}
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-xs font-bold text-ink-primary truncate">
+                    {p.name}
+                  </span>
+                  <span className="block text-[11px] text-ink-muted">
+                    {p.brand} • {p.category}
+                  </span>
+                </span>
+                <span className="text-xs font-bold text-brand shrink-0">
+                  {format(p.price)}
+                </span>
+              </button>
+            ))
+          )}
+          <button
+            className="w-full px-4 py-2.5 text-xs font-bold text-brand bg-brand-light/60 hover:bg-brand-light text-left border-t border-gray-100"
+            onClick={goShop}
+          >
+            Shop-এ সব result দেখুন →
+          </button>
+        </div>
+      )}
     </div>
   );
 }

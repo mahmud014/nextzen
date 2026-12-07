@@ -21,7 +21,7 @@ export default function AnnouncementBar() {
 
   return (
     <div
-      className="bg-brand text-white text-xs font-medium tracking-wide py-2 border-b border-brand-dark"
+      className="bg-brand text-white text-xs font-medium tracking-wide py-2 border-b border-brand-dark relative z-[60]"
       data-purpose="announcement-bar"
     >
       <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">

@@ -10,21 +10,41 @@ export default function ProductGrid() {
   const category = params.get("category");
   const brand = params.get("brand");
   const filter = params.get("filter");
+  const min = params.get("min");
+  const max = params.get("max");
+  const rating = params.get("rating");
+  const q = params.get("q");
 
   let list = PRODUCTS;
   if (category) list = list.filter((p) => p.category === category);
   if (brand) list = list.filter((p) => p.brand === brand);
   if (filter === "new") list = list.filter((p) => p.tags.includes("new"));
   if (filter === "flash") list = list.filter((p) => p.flash);
+  if (min) list = list.filter((p) => p.price >= Number(min));
+  if (max) list = list.filter((p) => p.price <= Number(max));
+  if (rating) list = list.filter((p) => p.rating >= Number(rating));
+  if (q) {
+    const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
+    list = list.filter((p) => {
+      const haystack =
+        `${p.name} ${p.brand} ${p.category} ${p.features.join(" ")}`.toLowerCase();
+      return tokens.every((tk) => haystack.includes(tk));
+    });
+  }
 
   const activeLabel =
+    (q ? `Search: "${q}"` : null) ||
     category ||
     brand ||
     (filter === "new"
       ? "New Arrivals"
       : filter === "flash"
         ? "Flash Deals"
-        : null);
+        : min || max
+          ? `Price ৳${min ?? "0"} – ৳${max ?? "∞"}`
+          : rating
+            ? `${rating}★ & above`
+            : null);
 
   return (
     <section className="lg:col-span-3">

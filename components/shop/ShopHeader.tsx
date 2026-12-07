@@ -14,7 +14,7 @@ export default function ShopHeader() {
     <div>
     <h1 className="text-2xl font-bold text-neutral-dark tracking-tight flex items-center gap-2.5">
               All Products
-              <span className="text-xs font-normal text-neutral-muted px-2.5 py-0.5 rounded-full bg-gray-100 border border-neutral-border">Showing 1–12 of 186 Products</span>
+              <span className="text-xs font-normal text-neutral-muted px-2.5 py-0.5 rounded-full bg-gray-100 border border-neutral-border">100% Genuine Products</span>
     </h1>
     </div>
 
