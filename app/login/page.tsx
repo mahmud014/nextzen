@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LOGO_ICON } from "@/lib/logo-data";
 import SocialButtons from "@/components/auth/SocialButtons";
 import { Suspense } from "react";
 import LoginForm from "@/components/auth/LoginForm";
@@ -32,11 +33,9 @@ export default function Page() {
 <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-primary/10 blur-3xl pointer-events-none"></div>
 <div className="absolute -bottom-20 -right-20 w-72 h-72 rounded-full bg-tertiary/10 blur-2xl pointer-events-none"></div>
 
-<div className="absolute top-6 right-6 opacity-10 pointer-events-none">
-<svg className="text-primary" fill="currentColor" height="120" viewBox="0 0 100 100" width="120">
-<circle cx="50" cy="50" fill="none" r="48" stroke="currentColor" strokeDasharray="6,6" strokeWidth="3"></circle>
-<polygon fill="currentColor" points="50,15 85,75 15,75"></polygon>
-</svg>
+<div className="absolute top-6 right-6 pointer-events-none">
+{/* eslint-disable-next-line @next/next/no-img-element */}
+<img src={LOGO_ICON} alt="NextZen" className="w-[104px] h-[104px] drop-shadow-xl" />
 </div>
 <div className="relative z-10">
 
