@@ -1,3 +1,4 @@
+import { LOGO_FULL } from "@/lib/logo-data";
 export default function Footer() {
   return (
     <footer className="bg-white border-t border-gray-200 mt-12 text-ink-secondary" data-purpose="site-footer">
@@ -5,14 +6,9 @@ export default function Footer() {
     <div className="grid grid-cols-12 gap-8 pb-10 border-b border-gray-100">
 
     <div className="col-span-4 space-y-4">
-    <a className="flex items-center gap-2.5" href="#">
-    <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand to-orange-500 flex items-center justify-center text-white font-black text-base shadow-sm">
-                  N
-                </div>
-    <div className="leading-none">
-    <span className="text-xl font-black text-ink-primary">Next<span className="text-brand">Zen</span></span>
-    <span className="text-[9px] font-bold uppercase tracking-wider text-ink-muted block">Tech That Moves You</span>
-    </div>
+    <a className="inline-flex items-center" href="/">
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src={LOGO_FULL} alt="NextZen - Tech That Moves You Forward" className="h-14 w-auto" />
     </a>
     <p className="text-xs text-gray-500 leading-relaxed max-w-sm">
                 NextZen is Bangladesh's premier destination for original lifestyle tech, high-speed GaN chargers, ANC audio, and premium gadgets with official warranty protection.

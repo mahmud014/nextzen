@@ -11,6 +11,7 @@ export default function LoginForm() {
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,6 +29,11 @@ export default function LoginForm() {
   return (
     <>
       <form className="space-y-space-md" id="nextzenLoginForm" onSubmit={submit}>
+        {info && (
+          <p className="p-3 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-xs font-semibold">
+            {info}
+          </p>
+        )}
         {error && (
           <p className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
             {error}
@@ -64,12 +70,17 @@ export default function LoginForm() {
             >
               Password
             </label>
-            <a
+            <button
               className="font-label-sm text-label-sm text-primary hover:text-primary-container font-semibold transition-colors"
-              href="#"
+              type="button"
+              onClick={() =>
+                setInfo(
+                  "Password reset is not available yet. Please contact support at anik955720@gmail.com and we will help you recover your account."
+                )
+              }
             >
               Forgot Password?
-            </a>
+            </button>
           </div>
           <div className="relative flex items-center">
             <span className="material-symbols-outlined absolute left-3.5 text-on-surface-variant text-[20px] pointer-events-none">

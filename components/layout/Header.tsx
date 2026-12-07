@@ -1,4 +1,5 @@
 import NavBar from "@/components/layout/NavBar";
+import { LOGO_HEADER } from "@/lib/logo-data";
 import AccountMenu from "@/components/auth/AccountMenu";
 import CartLink from "@/components/layout/CartLink";
 import SearchBar from "@/components/layout/SearchBar";
@@ -9,19 +10,9 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-8">
 
       <div className="flex items-center gap-8 shrink-0">
-      <a className="flex items-center gap-2.5 group" href="/">
-      <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand to-orange-500 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform duration-200">
-      <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-      <path d="M13 10V3L4 14h7v7l9-11h-7z" strokeLinecap="round" strokeLinejoin="round"></path>
-      </svg>
-      </div>
-      <div className="leading-none">
-      <div className="flex items-center tracking-tight">
-      <span className="text-2xl font-black text-ink-primary">Next</span>
-      <span className="text-2xl font-black text-brand">Zen</span>
-      </div>
-      <span className="text-[9px] font-semibold uppercase tracking-wider text-ink-muted mt-0.5 block">Tech That Moves You</span>
-      </div>
+      <a className="flex items-center shrink-0" href="/">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={LOGO_HEADER} alt="NextZen - Tech That Moves You Forward" className="h-11 w-auto" />
       </a>
       </div>
 

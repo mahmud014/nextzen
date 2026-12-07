@@ -12,11 +12,11 @@ export default function Page() {
 <main className="w-full flex-1 flex items-center justify-center p-space-md"><div className="flex flex-col w-full">
 <div className="w-full max-w-[1280px] mx-auto px-gutter-desktop py-space-sm">
 <nav aria-label="Breadcrumb" className="flex items-center gap-space-xs text-on-surface-variant mb-space-lg">
-<a className="font-body-sm text-body-sm hover:text-primary transition-colors flex items-center gap-1" href="#">
+<a className="font-body-sm text-body-sm hover:text-primary transition-colors flex items-center gap-1" href="/">
 <span className="material-symbols-outlined text-[16px]">home</span>Home
       </a>
 <span className="material-symbols-outlined text-[14px] text-surface-container-highest">chevron_right</span>
-<a className="font-body-sm text-body-sm hover:text-primary transition-colors" href="#">Account</a>
+<a className="font-body-sm text-body-sm hover:text-primary transition-colors" href="/login">Account</a>
 <span className="material-symbols-outlined text-[14px] text-surface-container-highest">chevron_right</span>
 <span className="font-label-md text-label-md text-on-surface font-semibold">Register</span>
 </nav>
