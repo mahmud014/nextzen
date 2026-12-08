@@ -7,6 +7,7 @@
 export type Role = "customer" | "admin";
 
 export interface StoredUser {
+  createdAt?: string;
   name: string;
   email: string;
   phone: string;
@@ -111,6 +112,7 @@ export function registerUser(input: {
     };
   }
   const user: StoredUser = {
+    createdAt: new Date().toISOString(),
     name: input.name.trim(),
     email,
     phone: input.phone.trim(),
@@ -129,4 +131,10 @@ export function getUserContact(
   const all = [ADMIN_USER, ...readUsers()];
   const user = all.find((u) => u.email.toLowerCase() === email.toLowerCase());
   return user ? { name: user.name, phone: user.phone } : null;
+}
+
+export function getUserCreatedAt(email: string): string | null {
+  const all = [ADMIN_USER, ...readUsers()];
+  const user = all.find((u) => u.email.toLowerCase() === email.toLowerCase());
+  return user?.createdAt ?? null;
 }

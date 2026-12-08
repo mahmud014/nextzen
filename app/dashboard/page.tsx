@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Dyn, { DynAddress } from "@/components/account/Dyn";
 import DashboardOrders from "@/components/account/DashboardOrders";
 import DashboardPoints from "@/components/account/DashboardPoints";
 
@@ -24,7 +25,7 @@ export default function Page() {
 </nav>
 <div className="flex items-center gap-3">
 <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-              Welcome back, Rahim! <span className="inline-block animate-bounce">👋</span>
+              Welcome back, <Dyn kind="firstName" />! <span className="inline-block animate-bounce">👋</span>
 </h1>
 </div>
 </div>
@@ -33,7 +34,7 @@ export default function Page() {
 <div className="flex items-center gap-2 bg-gradient-to-r from-amber-500/10 to-brand-500/10 border border-amber-200/80 px-3.5 py-1.5 rounded-xl">
 <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
 <span className="text-xs font-bold text-slate-800">Verified Pro Tier</span>
-<span className="text-[11px] text-slate-500 border-l border-slate-300 pl-2">Since Jan 2024</span>
+<span className="text-[11px] text-slate-500 border-l border-slate-300 pl-2"><Dyn kind="since" /></span>
 </div>
 <a className="text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl transition border border-slate-200" href="#edit-profile">
             Edit Profile
@@ -52,11 +53,11 @@ export default function Page() {
 <div className="relative pt-6">
 <div className="w-20 h-20 rounded-full mx-auto bg-gradient-to-tr from-brand-600 to-amber-400 p-1 shadow-md">
 <div className="w-full h-full rounded-full bg-slate-900 flex items-center justify-center text-white font-extrabold text-2xl">
-                RA
+                <Dyn kind="initials" />
               </div>
 </div>
-<h2 className="text-base font-bold text-slate-900 mt-3">Rahim Ahmed</h2>
-<p className="text-xs text-slate-500 font-medium">rahim@techmail.com</p>
+<h2 className="text-base font-bold text-slate-900 mt-3"><Dyn kind="name" /></h2>
+<p className="text-xs text-slate-500 font-medium"><Dyn kind="email" /></p>
 <div className="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-50 text-brand-600 border border-brand-100">
 <svg className="w-3 h-3 text-brand-500" fill="currentColor" viewBox="0 0 20 20"><path clipRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" fillRule="evenodd"></path></svg>
               Verified Member PRO
@@ -117,7 +118,7 @@ export default function Page() {
 <svg className="w-5 h-5 text-amber-500 group-hover:scale-110 transition" fill="currentColor" viewBox="0 0 20 20"><path clipRule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" fillRule="evenodd"></path></svg>
 <span className="text-amber-700 font-semibold">TechPoints</span>
 </div>
-<span className="bg-amber-100 text-amber-800 font-bold text-xs px-2 py-0.5 rounded-full">2,450</span>
+<span className="bg-amber-100 text-amber-800 font-bold text-xs px-2 py-0.5 rounded-full"><Dyn kind="points" /></span>
 </a>
 
 <a className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium text-sm transition" href="#">
@@ -192,7 +193,7 @@ export default function Page() {
 </div>
 </div>
 <div className="mt-2 flex items-baseline gap-2">
-<span className="text-3xl font-black text-slate-900">12</span>
+<span className="text-3xl font-black text-slate-900"><Dyn kind="orders" /></span>
 </div>
 <p className="text-[11px] text-emerald-600 font-semibold mt-1 flex items-center gap-1">
 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -208,7 +209,7 @@ export default function Page() {
 </div>
 </div>
 <div className="mt-2 flex items-baseline gap-2">
-<span className="text-3xl font-black text-slate-900">6</span>
+<span className="text-3xl font-black text-slate-900"><Dyn kind="wishlist" /></span>
 </div>
 <a className="text-[11px] text-brand-600 font-semibold mt-1 hover:underline block" href="#">
               View saved gadgets →
@@ -223,7 +224,7 @@ export default function Page() {
 </div>
 </div>
 <div className="mt-2 flex items-baseline gap-2">
-<span className="text-3xl font-black text-slate-900">6</span>
+<span className="text-3xl font-black text-slate-900"><Dyn kind="reviews" /></span>
 </div>
 <p className="text-[11px] text-slate-500 font-medium mt-1">
               5 marked verified helpful
@@ -238,7 +239,7 @@ export default function Page() {
 </div>
 </div>
 <div className="mt-2 flex items-baseline gap-2">
-<span className="text-3xl font-black text-white tracking-tight">2,450</span>
+<span className="text-3xl font-black text-white tracking-tight"><Dyn kind="points" /></span>
 </div>
 <p className="text-[11px] text-amber-100 font-semibold mt-1">
               ৳ 245 redeemable cash value
@@ -291,10 +292,7 @@ export default function Page() {
 <span className="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md border border-emerald-200">Default (Home)</span>
 </div>
 <div className="mt-3 text-xs text-slate-600 space-y-1">
-<p className="font-bold text-slate-900 text-sm">Rahim Ahmed</p>
-<p>+880 1712-345678</p>
-<p className="text-slate-700 font-medium">House 42, Road 11, Block D, Banani</p>
-<p>Dhaka - 1213, Bangladesh</p>
+<DynAddress />
 </div>
 </div>
 <div className="pt-4 mt-3 border-t border-slate-100 flex items-center justify-between">
@@ -331,7 +329,7 @@ export default function Page() {
 <svg className="w-3.5 h-3.5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path clipRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" fillRule="evenodd"></path></svg>
                     Email Verified
                   </span>
-<span className="font-bold text-slate-500">rahim@***.com</span>
+<span className="font-bold text-slate-500"><Dyn kind="emailMasked" /></span>
 </div>
 <div className="flex items-center justify-between text-slate-700">
 <span className="flex items-center gap-2">

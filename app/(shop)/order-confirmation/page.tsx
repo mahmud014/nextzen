@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ClearCartOnMount from "@/components/cart/ClearCartOnMount";
 
 export const metadata: Metadata = {
   title: "Order Confirmed | NextZen",
@@ -14,6 +15,7 @@ export default async function Page({
   const orderId = id ? `#${id}` : "your order";
   return (
     <>
+<ClearCartOnMount />
 <section className="max-w-[1280px] mx-auto w-full px-4 pt-4 pb-2">
 
 <nav className="flex items-center gap-2 text-xs text-slate-400 mb-6">

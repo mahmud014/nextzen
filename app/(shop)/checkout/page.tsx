@@ -98,8 +98,12 @@ export default function CheckoutPage() {
         city,
       });
     }
-    clear();
+    // Navigate FIRST, then clear. Clearing first re-renders this page
+    // into its empty state and the router discards the navigation,
+    // which is why orders looked lost. The confirmation page also
+    // clears the cart on mount as a safety net.
     router.push(`/order-confirmation?id=${order.id}`);
+    setTimeout(() => clear(), 400);
   };
 
   return (
