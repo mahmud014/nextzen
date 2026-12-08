@@ -6,10 +6,10 @@ export default function PromoBanner() {
     <h2 className="text-3xl font-black tracking-tight leading-tight">Power Up Your Day</h2>
     <p className="text-sm text-white/90 leading-relaxed">
               Explore GaN III wall chargers, ultra-compact 140W power banks, and braided magnetic cables. 
-              Enjoy an extra 10% discount using code <span className="bg-white text-brand px-2 py-0.5 rounded font-black font-mono text-xs">NEXTZEN10</span>
+              Enjoy an extra 10% discount using code <span className="bg-white text-brand px-2 py-0.5 rounded font-black font-mono text-xs">WELCOME10</span>
     </p>
     <div className="pt-2">
-    <a className="inline-flex items-center gap-2 bg-white text-brand hover:bg-gray-100 px-6 py-3 rounded-xl font-bold text-xs shadow-md transition-all" href="#">
+    <a className="inline-flex items-center gap-2 bg-white text-brand hover:bg-gray-100 px-6 py-3 rounded-xl font-bold text-xs shadow-md transition-all" href="/shop?category=Chargers">
     <span>Explore Charging Solutions</span>
     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M14 5l7 7m0 0l-7 7m7-7H3" strokeLinecap="round" strokeLinejoin="round"></path></svg>
     </a>
