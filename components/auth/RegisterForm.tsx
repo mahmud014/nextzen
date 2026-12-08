@@ -153,9 +153,9 @@ export default function RegisterForm() {
           <input defaultChecked className="mt-1 w-4 h-4 text-primary accent-primary rounded cursor-pointer" required type="checkbox" />
           <span className="font-body-sm text-body-sm text-on-surface-variant">
             I agree to NextZen{" "}
-            <button type="button" className="text-primary hover:underline font-semibold" onClick={() => setInfo("The full Terms of Service, Privacy Policy and Warranty Guidelines pages will be published with the official store launch. In short: 7-day easy replacement for defective items, official brand warranty where applicable, and your data is never sold.")}>
-              Terms of Service, Privacy Policy &amp; Warranty Guidelines
-            </button>
+            <a className="text-primary hover:underline font-semibold" href="/privacy" target="_blank" rel="noreferrer">Terms of Service &amp; Privacy Policy</a>
+            {" and "}
+            <a className="text-primary hover:underline font-semibold" href="/warranty" target="_blank" rel="noreferrer">Warranty Guidelines</a>
             .
           </span>
         </label>

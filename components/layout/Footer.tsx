@@ -21,32 +21,32 @@ export default function Footer() {
     <div className="col-span-2 space-y-3">
     <h4 className="text-xs font-bold uppercase tracking-wider text-ink-primary">Quick Links</h4>
     <ul className="space-y-2 text-xs">
-    <li><a className="hover:text-brand transition-colors" href="#">About Us</a></li>
-    <li><a className="hover:text-brand transition-colors" href="#">Track Your Order</a></li>
-    <li><a className="hover:text-brand transition-colors" href="#">Official Brand Warranty</a></li>
-    <li><a className="hover:text-brand transition-colors" href="#">Corporate Sales (B2B)</a></li>
-    <li><a className="hover:text-brand transition-colors" href="#">NextZen TechPoints</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/about">About Us</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/order-tracking">Track Your Order</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/warranty">Official Brand Warranty</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/corporate">Corporate Sales (B2B)</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/techpoints">NextZen TechPoints</a></li>
     </ul>
     </div>
 
     <div className="col-span-3 space-y-3">
     <h4 className="text-xs font-bold uppercase tracking-wider text-ink-primary">Top Categories</h4>
     <ul className="space-y-2 text-xs">
-    <li><a className="hover:text-brand transition-colors" href="#">GaN Fast Wall Chargers (65W - 140W)</a></li>
-    <li><a className="hover:text-brand transition-colors" href="#">Active Noise Cancelling Earbuds</a></li>
-    <li><a className="hover:text-brand transition-colors" href="#">High Capacity Power Banks</a></li>
-    <li><a className="hover:text-brand transition-colors" href="#">AMOLED Smartwatches &amp; Straps</a></li>
-    <li><a className="hover:text-brand transition-colors" href="#">Braided Thunderbolt &amp; PD Cables</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/shop?category=Chargers">GaN Fast Wall Chargers (65W - 140W)</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/shop?category=Audio">Active Noise Cancelling Earbuds</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/shop?category=Power%20Banks">High Capacity Power Banks</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/shop?category=Wearables">AMOLED Smartwatches &amp; Straps</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/shop?category=Accessories">Braided Thunderbolt &amp; PD Cables</a></li>
     </ul>
     </div>
 
     <div className="col-span-3 space-y-3">
     <h4 className="text-xs font-bold uppercase tracking-wider text-ink-primary">Customer Care</h4>
     <ul className="space-y-2 text-xs">
-    <li><a className="hover:text-brand transition-colors" href="#">7 Days Return &amp; Refund Policy</a></li>
-    <li><a className="hover:text-brand transition-colors" href="#">Shipping &amp; Delivery Timeline</a></li>
-    <li><a className="hover:text-brand transition-colors" href="#">EMI &amp; Payment Options</a></li>
-    <li><a className="hover:text-brand transition-colors" href="#">Privacy Policy &amp; Terms</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/returns">7 Days Return &amp; Refund Policy</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/shipping">Shipping &amp; Delivery Timeline</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/payment-options">EMI &amp; Payment Options</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/privacy">Privacy Policy &amp; Terms</a></li>
     <li className="pt-1 text-xs text-brand font-bold">Email: support@nextzen.com.bd</li>
     </ul>
     </div>
