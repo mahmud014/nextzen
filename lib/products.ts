@@ -24,9 +24,9 @@ export const PRODUCTS: Product[] = [
     brand: "UGREEN",
     category: "Chargers",
     price: 2490,
-    oldPrice: 3100,
+    oldPrice: 3290,
     rating: 4.9,
-    reviews: 210,
+    reviews: 128,
     emoji: "🔌",
     tile: "from-orange-50 to-amber-100",
     features: ["3-Port Type-C & USB-A", "Foldable Pins", "PD 3.0 Fast Charging"],
@@ -383,4 +383,47 @@ export const PRODUCT_SKU: Record<string, string> = {
   "anker-511-nano-3-30w": "AN-NANO30-WHT",
   "baseus-adaman-65w-20000mah": "BS-ADM65-BLK",
   "anker-543-usb-c-cable-140w": "AN-543C-6FT",
+};
+
+/** Long product-page titles (design mock wording), keyed by slug. */
+export const PRODUCT_TITLES: Record<string, string> = {
+  "ugreen-65w-gan-fast-charger":
+    "UGREEN 65W GaN Fast Charger (3-Port USB-C & USB-A Desktop & Travel Adapter)",
+};
+
+/** Design-mock highlight bullets: [bold lead, rest] pairs. */
+export const PRODUCT_HIGHLIGHTS: Record<string, [string, string][]> = {
+  "ugreen-65w-gan-fast-charger": [
+    ["65W Max High-Speed Fast Charging:", " Powers MacBook Pro 13\" from 0 to 100% in 1.8 hrs."],
+    ["Latest GaN III Technology:", " 50% more compact footprint and runs cooler during heavy loads."],
+    ["3 Multi-Device Ports:", " 2x USB-C PD 3.0 + 1x USB-A QC 4.0 with Smart Power Distribution."],
+    ["Safety Certified:", " Includes Over-Voltage Protection and TempGuard™ 2.0 thermal monitoring."],
+  ],
+};
+
+/** Variant selector groups (design mock), keyed by slug. */
+export const PRODUCT_VARIANTS: Record<
+  string,
+  { label: string; selected: string; options: { label: string; dot?: string }[] }[]
+> = {
+  "ugreen-65w-gan-fast-charger": [
+    {
+      label: "Color",
+      selected: "Space Gray / Matte Black",
+      options: [
+        { label: "Space Gray", dot: "bg-slate-800" },
+        { label: "Glacier White", dot: "bg-white" },
+      ],
+    },
+    {
+      label: "Plug Variant",
+      selected: "UK 3-Pin (Standard BD)",
+      options: [{ label: "UK 3-Pin (Standard)" }, { label: "US Foldable 2-Pin" }],
+    },
+  ],
+};
+
+/** Social proof numbers from the design mock, keyed by slug. */
+export const PRODUCT_SOCIAL: Record<string, { sold: string; questions: number }> = {
+  "ugreen-65w-gan-fast-charger": { sold: "1,420+", questions: 46 },
 };

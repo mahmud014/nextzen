@@ -1,17 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  PRODUCTS,
-  discountPct,
-  getProduct,
-  PRODUCT_SPECS,
-  PRODUCT_SKU,
-} from "@/lib/products";
-import ProductCard from "@/components/shop/ProductCard";
-import ProductActions from "@/components/product/ProductActions";
-import ProductGallery from "@/components/product/ProductGallery";
-import PriceBlock from "@/components/product/PriceBlock";
+import { getProduct, PRODUCTS } from "@/lib/products";
+import ProductDesign from "@/components/product/ProductDesign";
 
 export function generateStaticParams() {
   return PRODUCTS.map((p) => ({ slug: p.slug }));
@@ -24,9 +14,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const product = getProduct(slug);
-  if (!product) return { title: "Product Not Found | NextZen" };
+  if (!product) return { title: "Product not found — NextZen" };
   return {
-    title: `${product.name} | NextZen`,
+    title: `${product.name} — NextZen`,
     description: product.description,
   };
 }
@@ -40,156 +30,24 @@ export default async function ProductPage({
   const product = getProduct(slug);
   if (!product) notFound();
 
-  const related = PRODUCTS.filter(
-    (p) => p.category === product.category && p.slug !== product.slug
-  )
-    .concat(PRODUCTS.filter((p) => p.category !== product.category))
-    .slice(0, 4);
+  const others = PRODUCTS.filter((p) => p.slug !== slug);
+  const related = [
+    ...others.filter((p) => p.category === product.category),
+    ...others.filter((p) => p.category !== product.category),
+  ];
+  const cable = others.find((p) => p.category === "Accessories");
+  const extra = others.find(
+    (p) => p.slug !== cable?.slug && p.category !== product.category
+  );
+  const bundleCandidates = [cable, extra].filter(
+    (p): p is NonNullable<typeof p> => Boolean(p)
+  );
 
   return (
-    <main className="max-w-[1320px] mx-auto w-full px-4 py-6 flex-1">
-      <div className="flex items-center justify-between gap-4 mb-5 flex-wrap">
-      <nav className="flex items-center gap-2 text-xs text-neutral-muted flex-wrap">
-        <Link href="/" className="hover:text-brand">
-          Home
-        </Link>
-        <span>/</span>
-        <Link href="/shop" className="hover:text-brand">
-          Shop
-        </Link>
-        <span>/</span>
-        <span className="hover:text-brand">{product.category}</span>
-        <span>/</span>
-        <span className="text-neutral-dark font-semibold line-clamp-1">
-          {product.name}
-        </span>
-      </nav>
-      <div className="flex items-center space-x-2 text-xs">
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 font-semibold rounded-full border border-emerald-200">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          In Stock - Ready to Ship
-        </span>
-        <span className="text-slate-400">|</span>
-        <span className="text-slate-500 font-mono">SKU: {PRODUCT_SKU[product.slug] ?? "—"}</span>
-      </div>
-      </div>
-
-      <div className="grid lg:grid-cols-2 gap-10 bg-white rounded-2xl border border-neutral-border p-6">
-        <ProductGallery product={product} />
-
-        <div>
-          <p className="text-xs font-bold text-brand uppercase tracking-widest">
-            {product.brand} · {product.category}
-          </p>
-          <h1 className="text-2xl font-extrabold text-neutral-dark mt-2 leading-snug">
-            {product.name}
-          </h1>
-          <div className="flex items-center gap-2 mt-3 text-sm">
-            <span className="text-amber-400">★★★★★</span>
-            <span className="font-bold text-neutral-dark">
-              {product.rating}
-            </span>
-            <span className="text-neutral-muted">
-              ({product.reviews} reviews)
-            </span>
-            <span className="text-emerald-600 font-bold ml-2">● In Stock</span>
-          </div>
-
-          <PriceBlock product={product} />
-
-          <ul className="mt-5 space-y-2">
-            {product.features.map((f) => (
-              <li
-                key={f}
-                className="flex items-center gap-2 text-sm text-neutral-dark"
-              >
-                <span className="text-emerald-500 font-bold">✓</span> {f}
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-6">
-            <ProductActions slug={product.slug} />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 mt-6 text-xs">
-            <div className="bg-neutral-surface rounded-xl p-3">
-              🚚 <span className="font-bold">Fast Delivery</span>
-              <p className="text-neutral-muted mt-0.5">
-                24–48 hrs inside Dhaka, 2–4 days nationwide
-              </p>
-            </div>
-            <div className="bg-neutral-surface rounded-xl p-3">
-              💵 <span className="font-bold">Cash on Delivery</span>
-              <p className="text-neutral-muted mt-0.5">
-                Pay at your doorstep — bKash / Nagad also accepted
-              </p>
-            </div>
-            <div className="bg-neutral-surface rounded-xl p-3">
-              🛡️ <span className="font-bold">Official Warranty</span>
-              <p className="text-neutral-muted mt-0.5">
-                100% authentic product with brand warranty
-              </p>
-            </div>
-            <div className="bg-neutral-surface rounded-xl p-3">
-              ↩️ <span className="font-bold">7-Day Replacement</span>
-              <p className="text-neutral-muted mt-0.5">
-                Easy replacement for any manufacturing defect
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <section className="bg-white rounded-2xl border border-neutral-border p-6 mt-6">
-        <h2 className="text-lg font-extrabold text-neutral-dark mb-3">
-          Product Description
-        </h2>
-        <p className="text-sm text-neutral-body leading-relaxed">
-          {product.description}
-        </p>
-        <div className="flex flex-wrap gap-2 mt-4">
-          {product.features.map((f) => (
-            <span
-              key={f}
-              className="bg-brand-light text-brand text-xs font-semibold px-3 py-1.5 rounded-full"
-            >
-              {f}
-            </span>
-          ))}
-        </div>
-      </section>
-
-      {PRODUCT_SPECS[product.slug] && (
-        <section className="bg-white rounded-2xl border border-neutral-border p-6 mt-6">
-          <h2 className="text-lg font-extrabold text-neutral-dark mb-4">
-            Specifications
-          </h2>
-          <div className="overflow-hidden rounded-xl border border-neutral-border">
-            <table className="w-full text-sm">
-              <tbody>
-                {PRODUCT_SPECS[product.slug].map(([label, value], idx) => (
-                  <tr key={label} className={idx % 2 === 0 ? "bg-slate-50" : "bg-white"}>
-                    <td className="py-2.5 px-4 font-semibold text-neutral-dark w-44 align-top border-r border-neutral-border">{label}</td>
-                    <td className="py-2.5 px-4 text-neutral-body">{value}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
-
-      <section className="mt-10">
-        <h2 className="text-xl font-extrabold text-ink-primary mb-5">
-          Related Products
-        </h2>
-        <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
-          {related.map((p) => (
-            <ProductCard key={p.slug} product={p} />
-          ))}
-        </div>
-      </section>
-    </main>
+    <ProductDesign
+      product={product}
+      related={related}
+      bundleCandidates={bundleCandidates}
+    />
   );
 }
