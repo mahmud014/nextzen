@@ -6,6 +6,7 @@ import {
   discountPct,
   getProduct,
   PRODUCT_SPECS,
+  PRODUCT_SKU,
 } from "@/lib/products";
 import ProductCard from "@/components/shop/ProductCard";
 import ProductActions from "@/components/product/ProductActions";
@@ -47,7 +48,8 @@ export default async function ProductPage({
 
   return (
     <main className="max-w-[1320px] mx-auto w-full px-4 py-6 flex-1">
-      <nav className="flex items-center gap-2 text-xs text-neutral-muted mb-5 flex-wrap">
+      <div className="flex items-center justify-between gap-4 mb-5 flex-wrap">
+      <nav className="flex items-center gap-2 text-xs text-neutral-muted flex-wrap">
         <Link href="/" className="hover:text-brand">
           Home
         </Link>
@@ -62,6 +64,15 @@ export default async function ProductPage({
           {product.name}
         </span>
       </nav>
+      <div className="flex items-center space-x-2 text-xs">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 font-semibold rounded-full border border-emerald-200">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          In Stock - Ready to Ship
+        </span>
+        <span className="text-slate-400">|</span>
+        <span className="text-slate-500 font-mono">SKU: {PRODUCT_SKU[product.slug] ?? "—"}</span>
+      </div>
+      </div>
 
       <div className="grid lg:grid-cols-2 gap-10 bg-white rounded-2xl border border-neutral-border p-6">
         <ProductGallery product={product} />

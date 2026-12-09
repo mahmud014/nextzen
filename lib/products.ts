@@ -368,3 +368,19 @@ export const PRODUCT_SPECS: Record<string, [string, string][]> = {
     ["Compatibility", "All USB-C phones, tablets & laptops"],
   ],
 };
+
+/** SKU codes shown on the product page (per the design mock). */
+export const PRODUCT_SKU: Record<string, string> = {
+  "ugreen-65w-gan-fast-charger": "UG-GAN65-BLK",
+  "anker-powercore-20000mah": "AN-PC20K-BLK",
+  "apple-airpods-pro-2nd-gen": "AP-APP2-WHT",
+  "baseus-blade-100w-power-bank": "BS-BLD100-GRY",
+  "ugreen-nexode-100w-desktop-charger": "UG-NXD100-BLK",
+  "amazfit-active-smartwatch": "AZ-ACT-BLK",
+  "jbl-tune-230nc-earbuds": "JBL-T230NC-BLK",
+  "logitech-mx-master-3s": "LG-MXM3S-GRP",
+  "baseus-blade-magnetic-10000mah": "BS-MAG10K-BLK",
+  "anker-511-nano-3-30w": "AN-NANO30-WHT",
+  "baseus-adaman-65w-20000mah": "BS-ADM65-BLK",
+  "anker-543-usb-c-cable-140w": "AN-543C-6FT",
+};
