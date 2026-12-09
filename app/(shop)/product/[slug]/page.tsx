@@ -5,6 +5,7 @@ import {
   PRODUCTS,
   discountPct,
   getProduct,
+  PRODUCT_SPECS,
 } from "@/lib/products";
 import ProductCard from "@/components/shop/ProductCard";
 import ProductActions from "@/components/product/ProductActions";
@@ -165,6 +166,26 @@ export default async function ProductPage({
           ))}
         </div>
       </section>
+
+      {PRODUCT_SPECS[product.slug] && (
+        <section className="bg-white rounded-2xl border border-neutral-border p-6 mt-6">
+          <h2 className="text-lg font-extrabold text-neutral-dark mb-4">
+            Specifications
+          </h2>
+          <div className="overflow-hidden rounded-xl border border-neutral-border">
+            <table className="w-full text-sm">
+              <tbody>
+                {PRODUCT_SPECS[product.slug].map(([label, value], idx) => (
+                  <tr key={label} className={idx % 2 === 0 ? "bg-slate-50" : "bg-white"}>
+                    <td className="py-2.5 px-4 font-semibold text-neutral-dark w-44 align-top border-r border-neutral-border">{label}</td>
+                    <td className="py-2.5 px-4 text-neutral-body">{value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       <section className="mt-10">
         <h2 className="text-xl font-extrabold text-ink-primary mb-5">
