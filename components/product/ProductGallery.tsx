@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { discountPct, type Product } from "@/lib/products";
 
 /**
@@ -11,6 +11,25 @@ import { discountPct, type Product } from "@/lib/products";
  */
 export default function ProductGallery({ product }: { product: Product }) {
   const [active, setActive] = useState(0);
+  const [lightbox, setLightbox] = useState(false);
+
+  const go = (dir: 1 | -1) =>
+    setActive((a) => (a + dir + 3) % 3);
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightbox(false);
+      if (e.key === "ArrowRight") go(1);
+      if (e.key === "ArrowLeft") go(-1);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [lightbox]);
 
   const views = [
     {
@@ -79,9 +98,12 @@ export default function ProductGallery({ product }: { product: Product }) {
         ))}
       </div>
 
-      {/* Main preview */}
+      {/* Main preview — click opens the Magnific-style lightbox */}
       <div
-        className={`relative flex-1 h-96 rounded-2xl overflow-hidden flex items-center justify-center ${
+        role="button"
+        title="Click to zoom"
+        onClick={() => setLightbox(true)}
+        className={`relative flex-1 h-96 rounded-2xl overflow-hidden flex items-center justify-center cursor-zoom-in ${
           active === 2
             ? "bg-slate-900"
             : `bg-gradient-to-br ${product.tile}`
@@ -92,9 +114,55 @@ export default function ProductGallery({ product }: { product: Product }) {
           -{discountPct(product)}% OFF
         </span>
         <span className="absolute bottom-4 right-4 bg-black/35 text-white text-[11px] font-semibold px-2.5 py-1 rounded-md backdrop-blur-sm">
-          {views[active].label}
+          {views[active].label} · 🔍 Click to zoom
         </span>
       </div>
+
+      {/* Magnific-style lightbox popup */}
+      {lightbox && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center"
+          onClick={() => setLightbox(false)}
+        >
+          <button
+            type="button"
+            aria-label="Close"
+            className="absolute top-4 right-5 text-white/80 hover:text-white text-4xl leading-none z-10"
+            onClick={() => setLightbox(false)}
+          >
+            ×
+          </button>
+          <button
+            type="button"
+            aria-label="Previous image"
+            className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 text-white text-2xl flex items-center justify-center z-10 transition"
+            onClick={(e) => { e.stopPropagation(); go(-1); }}
+          >
+            ‹
+          </button>
+          <div
+            className={`relative w-[88vw] max-w-3xl h-[78vh] rounded-2xl overflow-hidden flex items-center justify-center animate-[lbzoom_.25s_ease] ${
+              active === 2 ? "bg-slate-900" : `bg-gradient-to-br ${product.tile}`
+            }`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {views[active].node}
+          </div>
+          <button
+            type="button"
+            aria-label="Next image"
+            className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 text-white text-2xl flex items-center justify-center z-10 transition"
+            onClick={(e) => { e.stopPropagation(); go(1); }}
+          >
+            ›
+          </button>
+          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 text-center pointer-events-none">
+            <p className="text-white text-sm font-semibold">{product.name}</p>
+            <p className="text-white/60 text-xs mt-0.5">{views[active].label} — {active + 1} / 3</p>
+          </div>
+          <style>{`@keyframes lbzoom { from { transform: scale(.92); opacity: 0 } to { transform: scale(1); opacity: 1 } }`}</style>
+        </div>
+      )}
     </div>
   );
 }
