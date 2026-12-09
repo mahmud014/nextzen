@@ -3,9 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart";
+import { useWishlist } from "@/lib/wishlist";
 
 export default function ProductActions({ slug }: { slug: string }) {
   const { add } = useCart();
+  const { has, toggle } = useWishlist();
+  const saved = has(slug);
   const router = useRouter();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
@@ -47,6 +50,12 @@ export default function ProductActions({ slug }: { slug: string }) {
         className="flex-1 min-w-40 py-2.5 px-4 bg-neutral-dark hover:bg-brand text-white rounded-lg text-sm font-semibold transition-colors"
       >
         {added ? "✓ Added to Cart" : "🛍️ Add to Cart"}
+      </button>
+      <button
+        onClick={() => toggle(slug)}
+        className={`py-2.5 px-4 rounded-lg text-sm font-semibold border transition-colors ${saved ? "bg-rose-50 border-rose-300 text-rose-600" : "border-neutral-border text-neutral-dark hover:border-rose-300 hover:text-rose-600"}`}
+      >
+        {saved ? "♥ Saved" : "♡ Wishlist"}
       </button>
       <button
         onClick={handleBuyNow}

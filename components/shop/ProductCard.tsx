@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { discountPct, type Product } from "@/lib/products";
 import { useCart } from "@/lib/cart";
+import { useWishlist } from "@/lib/wishlist";
 import { useCurrency } from "@/lib/currency";
 
 export default function ProductCard({ product }: { product: Product }) {
   const { add } = useCart();
   const { format } = useCurrency();
+  const { has, toggle } = useWishlist();
+  const saved = has(product.slug);
   return (
     <article className="bg-white rounded-xl border border-neutral-border overflow-hidden hover:shadow-card-hover transition group flex flex-col">
       <Link href={`/product/${product.slug}`} className="block">
@@ -23,6 +26,16 @@ export default function ProductCard({ product }: { product: Product }) {
           <span className="absolute bottom-2.5 left-2.5 bg-white/85 text-[10px] font-bold text-neutral-dark px-2 py-0.5 rounded-md uppercase tracking-wide">
             {product.brand}
           </span>
+          <button
+            type="button"
+            aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(product.slug); }}
+            className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 shadow flex items-center justify-center hover:scale-110 transition-transform"
+          >
+            <svg className="w-4.5 h-4.5 w-5 h-5" viewBox="0 0 24 24" fill={saved ? "#e11d48" : "none"} stroke={saved ? "#e11d48" : "#64748b"} strokeWidth="1.8">
+              <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" strokeLinecap="round" strokeLinejoin="round"></path>
+            </svg>
+          </button>
         </div>
       </Link>
       <div className="p-4 flex flex-col flex-1">

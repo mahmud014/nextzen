@@ -1,4 +1,5 @@
 import NavBar from "@/components/layout/NavBar";
+import WishlistBadge from "@/components/layout/WishlistBadge";
 import { LOGO_HEADER } from "@/lib/logo-data";
 import AccountMenu from "@/components/auth/AccountMenu";
 import CartLink from "@/components/layout/CartLink";
@@ -35,7 +36,7 @@ export default function Header() {
       <svg className="w-5 h-5 text-gray-700 group-hover:text-brand transition-colors" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
       <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" strokeLinecap="round" strokeLinejoin="round"></path>
       </svg>
-      <span className="absolute -top-1.5 -right-2 bg-brand-light text-brand border border-brand text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">2</span>
+      <WishlistBadge />
       </div>
       <span className="text-[11px] font-medium mt-1">Wishlist</span>
       </a>
