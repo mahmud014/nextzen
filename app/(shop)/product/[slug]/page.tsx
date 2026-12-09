@@ -9,6 +9,7 @@ import {
 } from "@/lib/products";
 import ProductCard from "@/components/shop/ProductCard";
 import ProductActions from "@/components/product/ProductActions";
+import ProductGallery from "@/components/product/ProductGallery";
 import PriceBlock from "@/components/product/PriceBlock";
 
 export function generateStaticParams() {
@@ -63,26 +64,7 @@ export default async function ProductPage({
       </nav>
 
       <div className="grid lg:grid-cols-2 gap-10 bg-white rounded-2xl border border-neutral-border p-6">
-        <div>
-          <div
-            className={`relative h-96 rounded-2xl bg-gradient-to-br ${product.tile} flex items-center justify-center`}
-          >
-            <span className="text-[10rem] leading-none">{product.emoji}</span>
-            <span className="absolute top-4 left-4 bg-brand text-white text-xs font-bold px-2.5 py-1 rounded-md">
-              -{discountPct(product)}% OFF
-            </span>
-          </div>
-          <div className="grid grid-cols-4 gap-3 mt-3">
-            {[0, 1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className={`h-20 rounded-xl bg-gradient-to-br ${product.tile} flex items-center justify-center text-3xl ${i === 0 ? "ring-2 ring-brand" : "opacity-70"}`}
-              >
-                {product.emoji}
-              </div>
-            ))}
-          </div>
-        </div>
+        <ProductGallery product={product} />
 
         <div>
           <p className="text-xs font-bold text-brand uppercase tracking-widest">
