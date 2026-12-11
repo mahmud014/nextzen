@@ -16,6 +16,7 @@ import {
 import { useCart } from "@/lib/cart";
 import { useCurrency } from "@/lib/currency";
 import { useWishlist } from "@/lib/wishlist";
+import { useCompare } from "@/lib/compare";
 
 /* ---------- small icon helpers (design SVGs) ---------- */
 const Star = () => (
@@ -122,6 +123,8 @@ function Gallery({ product }: { product: Product }) {
   const [shared, setShared] = useState(false);
   const { has, toggle } = useWishlist();
   const saved = has(product.slug);
+  const compare = useCompare();
+  const router = useRouter();
   const specs = PRODUCT_SPECS[product.slug] ?? [];
 
   const labels = isCharger
@@ -239,12 +242,12 @@ function Gallery({ product }: { product: Product }) {
             {saved ? "Saved to Wishlist" : "Add to Wishlist"}
           </button>
           <span className="text-slate-300">|</span>
-          <Link href="/compare" className="flex items-center gap-1.5 hover:text-brand transition">
+          <button type="button" onClick={() => { compare.add(product.slug); router.push("/compare"); }} className="flex items-center gap-1.5 hover:text-brand transition">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
             </svg>
             Compare
-          </Link>
+          </button>
           <span className="text-slate-300">|</span>
           <button type="button" onClick={share} className="flex items-center gap-1.5 hover:text-brand transition">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
