@@ -139,7 +139,7 @@ export default function Page() {
 <div className="w-full bg-slate-700 h-1.5 rounded-full overflow-hidden mb-3">
 <div className="bg-amber-400 h-full rounded-full w-4/5"></div>
 </div>
-<a className="text-[11px] font-bold text-amber-400 hover:text-amber-300 inline-flex items-center gap-1" href="#">
+<a className="text-[11px] font-bold text-amber-400 hover:text-amber-300 inline-flex items-center gap-1" href="/techpoints">
               Explore TechPoints Store
               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
 </a>
@@ -306,7 +306,7 @@ export default function Page() {
 <p className="text-xs text-slate-600 mt-1">Verification method currently configured via Google Authenticator app and SMS fallback to +880 1712-***678.</p>
 <div className="mt-2.5 flex items-center gap-4 text-xs font-semibold">
 <span className="text-slate-500">10 unused backup codes remaining</span>
-<a className="text-brand hover:underline font-bold" href="#">Download Backup Codes</a>
+<span className="text-slate-400 font-bold" title="Available after backend launch">Download Backup Codes (soon)</span>
 </div>
 </div>
 </div>

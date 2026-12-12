@@ -388,7 +388,7 @@ export default async function Page({
 <div className="flex justify-between items-center text-emerald-600 font-medium">
 <span className="flex items-center gap-1">
 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
-                Voucher (NEXTZEN10)
+                Voucher (WELCOME10)
               </span>
 <span className="font-bold">-৳ 300</span>
 </div>
@@ -443,7 +443,7 @@ export default async function Page({
               </p>
 <div className="mt-3 pt-2 border-t border-amber-200/60 flex items-center justify-between text-xs">
 <span className="text-slate-600">New Balance: <strong className="text-amber-800 font-bold">2,675 Points</strong></span>
-<a className="text-brand font-semibold hover:underline flex items-center gap-0.5" href="#">View Rewards →</a>
+<a className="text-brand font-semibold hover:underline flex items-center gap-0.5" href="/techpoints">View Rewards →</a>
 </div>
 </div>
 </div>
@@ -584,7 +584,7 @@ export default async function Page({
 </div>
 
 <div className="mt-10 text-center">
-<a className="inline-flex items-center gap-2 bg-slate-900 hover:bg-black text-white text-sm font-bold px-8 py-3.5 rounded-full transition-all shadow-sm" href="#">
+<a className="inline-flex items-center gap-2 bg-slate-900 hover:bg-black text-white text-sm font-bold px-8 py-3.5 rounded-full transition-all shadow-sm" href="/shop">
 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
           Continue Shopping &amp; Explore More Deals
         </a>

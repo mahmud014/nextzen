@@ -95,27 +95,27 @@ export default function NotFound() {
         </form>
         <div className="flex items-center justify-center flex-wrap gap-2 mt-3 text-xs text-slate-500">
           <span className="font-semibold text-slate-400">Popular Searches:</span>
-          <a href="#" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-md transition font-medium">65W GaN</a>
-          <a href="#" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-md transition font-medium">Anker Soundcore</a>
-          <a href="#" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-md transition font-medium">Type-C 100W Cable</a>
-          <a href="#" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-md transition font-medium">MagSafe PowerBank</a>
+          <a href="/shop?q=65W%20GaN" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-md transition font-medium">65W GaN</a>
+          <a href="/shop?q=Anker%20Soundcore" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-md transition font-medium">Anker Soundcore</a>
+          <a href="/shop?q=Type-C%20100W%20Cable" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-md transition font-medium">Type-C 100W Cable</a>
+          <a href="/shop?q=MagSafe%20PowerBank" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-md transition font-medium">MagSafe PowerBank</a>
         </div>
       </div>
 
       <div className="flex items-center flex-wrap justify-center gap-3.5">
-        <a href="#" className="bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-lg shadow-brand-500/25 transition flex items-center space-x-2">
+        <a href="/" className="bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-lg shadow-brand-500/25 transition flex items-center space-x-2">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
           <span>Back to Homepage</span>
         </a>
-        <a href="#" className="bg-slate-100 hover:bg-slate-200/90 text-slate-800 font-bold text-sm px-5 py-3 rounded-xl border border-slate-300 transition flex items-center space-x-2">
+        <a href="/shop" className="bg-slate-100 hover:bg-slate-200/90 text-slate-800 font-bold text-sm px-5 py-3 rounded-xl border border-slate-300 transition flex items-center space-x-2">
           <svg className="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
           <span>Explore All Products</span>
         </a>
-        <a href="#" className="bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm px-5 py-3 rounded-xl border border-slate-300 transition flex items-center space-x-2">
+        <a href="/order-tracking" className="bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm px-5 py-3 rounded-xl border border-slate-300 transition flex items-center space-x-2">
           <svg className="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/></svg>
           <span>Track an Order (#NZ-...)</span>
         </a>
-        <a href="#" className="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300/80 font-bold text-sm px-5 py-3 rounded-xl transition flex items-center space-x-2">
+        <a href="/techpoints" className="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300/80 font-bold text-sm px-5 py-3 rounded-xl transition flex items-center space-x-2">
           <svg className="w-4 h-4 text-amber-600" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
           <span>TechPoints Rewards</span>
         </a>
@@ -134,7 +134,7 @@ export default function NotFound() {
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         
-        <a href="#" className="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-brand-500/50 hover:shadow-md transition group">
+        <a href="/shop?category=Chargers" className="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-brand-500/50 hover:shadow-md transition group">
           <div className="w-10 h-10 rounded-xl bg-orange-50 text-brand-500 flex items-center justify-center font-bold mb-3 group-hover:scale-110 transition-transform">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
           </div>
@@ -145,7 +145,7 @@ export default function NotFound() {
           </span>
         </a>
 
-        <a href="#" className="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-brand-500/50 hover:shadow-md transition group">
+        <a href="/shop?category=Audio" className="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-brand-500/50 hover:shadow-md transition group">
           <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold mb-3 group-hover:scale-110 transition-transform">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z"/></svg>
           </div>
@@ -156,7 +156,7 @@ export default function NotFound() {
           </span>
         </a>
 
-        <a href="#" className="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-brand-500/50 hover:shadow-md transition group">
+        <a href="/#flash-sale" className="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-brand-500/50 hover:shadow-md transition group">
           <div className="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center font-bold mb-3 group-hover:scale-110 transition-transform">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           </div>
@@ -167,7 +167,7 @@ export default function NotFound() {
           </span>
         </a>
 
-        <a href="#" className="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-brand-500/50 hover:shadow-md transition group">
+        <a href="/warranty" className="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-brand-500/50 hover:shadow-md transition group">
           <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold mb-3 group-hover:scale-110 transition-transform">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
           </div>
@@ -186,7 +186,7 @@ export default function NotFound() {
           <h2 className="text-base font-extrabold text-slate-900">Trending Gadgets Right Now</h2>
           <p className="text-xs text-slate-500">Popular verified gear other Bangladeshi tech enthusiasts are ordering today.</p>
         </div>
-        <a href="#" className="text-xs font-bold text-brand-600 hover:underline flex items-center space-x-1">
+        <a href="/shop" className="text-xs font-bold text-brand-600 hover:underline flex items-center space-x-1">
           <span>View All Products</span>
           <span>→</span>
         </a>

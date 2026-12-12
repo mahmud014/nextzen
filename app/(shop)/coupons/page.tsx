@@ -176,7 +176,7 @@ export default function Page() {
 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
             Expires in 18 days
           </span>
-<a className="text-brand hover:text-brand-dark font-bold text-xs flex items-center gap-1 transition-colors" href="#">
+<a className="text-brand hover:text-brand-dark font-bold text-xs flex items-center gap-1 transition-colors" href="/shop">
 <span>Shop Eligible Gear</span>
 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5"></path></svg>
 </a>
@@ -375,7 +375,7 @@ export default function Page() {
 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
             Valid till 31 Dec 2026
           </span>
-<a className="text-brand hover:text-brand-dark font-bold text-xs flex items-center gap-1 transition-colors" href="#">
+<a className="text-brand hover:text-brand-dark font-bold text-xs flex items-center gap-1 transition-colors" href="/shop?brand=Anker">
 <span>Anker Store</span>
 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5"></path></svg>
 </a>

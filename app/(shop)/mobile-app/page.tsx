@@ -1,3 +1,4 @@
+import LogoutLink from "@/components/account/LogoutLink";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -40,23 +41,23 @@ export default function Page() {
 
 <div className="flex flex-wrap items-center gap-4 pt-1">
 
-<a className="flex items-center gap-3 bg-slateDark hover:bg-black text-white px-5 py-3 rounded-2xl shadow-lg shadow-slate-900/10 hover:shadow-slate-900/20 transition-all group" href="#">
+<div className="flex items-center gap-3 bg-slateDark hover:bg-black text-white px-5 py-3 rounded-2xl shadow-lg shadow-slate-900/10 hover:shadow-slate-900/20 transition-all group opacity-80 cursor-not-allowed" title="App coming soon">
 <svg className="w-8 h-8 fill-current" viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.64-.78 1.08-1.86.96-2.95-1 .04-2.16.66-2.84 1.45-.58.68-1.1 1.77-.96 2.83 1.12.09 2.22-.55 2.84-1.33z"></path></svg>
 <div className="text-left">
 <div className="text-[10px] text-slate-400 font-medium uppercase leading-none">Download on the</div>
 <div className="text-sm font-bold tracking-tight text-white leading-tight">Apple App Store</div>
-<div className="text-[10px] text-amber-400 font-semibold mt-0.5">4.8 ★ (18.4K reviews)</div>
+<div className="text-[10px] text-amber-400 font-semibold mt-0.5">Coming Soon</div>
 </div>
-</a>
+</div>
 
-<a className="flex items-center gap-3 bg-slateDark hover:bg-black text-white px-5 py-3 rounded-2xl shadow-lg shadow-slate-900/10 hover:shadow-slate-900/20 transition-all group" href="#">
+<div className="flex items-center gap-3 bg-slateDark hover:bg-black text-white px-5 py-3 rounded-2xl shadow-lg shadow-slate-900/10 hover:shadow-slate-900/20 transition-all group opacity-80 cursor-not-allowed" title="App coming soon">
 <svg className="w-7 h-7 fill-current" viewBox="0 0 24 24"><path d="M3 20.5v-17c0-.83.67-1.5 1.5-1.5.39 0 .76.15 1.04.43l10.5 10.5-3.04 3.04L3 20.5zm12.54-7.46l2.92-2.92c.58-.58.58-1.54 0-2.12l-2.92-2.92-2.5 2.5 2.5 5.44zm-3.54 3.54l-8.96 8.96c-.28.28-.65.43-1.04.43-.83 0-1.5-.67-1.5-1.5V20.5l11.5-8.92zm0-5.16L3.5 2.54c-.28-.28-.65-.43-1.04-.43-.83 0-1.5.67-1.5 1.5v3.42l11.04 4.39z"></path></svg>
 <div className="text-left">
 <div className="text-[10px] text-slate-400 font-medium uppercase leading-none">GET IT ON</div>
 <div className="text-sm font-bold tracking-tight text-white leading-tight">Google Play</div>
-<div className="text-[10px] text-amber-400 font-semibold mt-0.5">4.9 ★ (32.1K reviews)</div>
+<div className="text-[10px] text-amber-400 font-semibold mt-0.5">Coming Soon</div>
 </div>
-</a>
+</div>
 </div>
 
 <div className="bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-4 max-w-md shadow-sm">
@@ -71,7 +72,7 @@ export default function Page() {
                   Quick Install APK / App
                 </span>
 <p className="font-bold text-slate-800 mt-1 text-sm">Scan to Download Instant App</p>
-<p className="text-slate-500 text-[11px]">Point phone camera to install directly &amp; unlock promo <strong className="text-brand-600">NEXTZEN10</strong></p>
+<p className="text-slate-500 text-[11px]">Point phone camera to install directly &amp; unlock promo <strong className="text-brand-600">WELCOME10</strong></p>
 </div>
 </div>
 
@@ -275,63 +276,63 @@ export default function Page() {
 </div>
 
 <div className="flex-1 overflow-y-auto no-scrollbar p-2 space-y-1 text-slate-700 text-[11px]">
-<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="#">
+<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="/order-tracking">
 <div className="flex items-center gap-2.5">
 <span className="text-brand-500">📦</span>
 <span>My Orders</span>
 </div>
 <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">12</span>
 </a>
-<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="#">
+<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="/wishlist">
 <div className="flex items-center gap-2.5">
 <span className="text-rose-500">❤️</span>
 <span>Wishlist</span>
 </div>
 <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">6</span>
 </a>
-<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="#">
+<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="/compare">
 <div className="flex items-center gap-2.5">
 <span className="text-blue-500">⚖️</span>
 <span>Compare Gadgets</span>
 </div>
 <span className="text-slate-400">›</span>
 </a>
-<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="#">
+<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="/dashboard">
 <div className="flex items-center gap-2.5">
 <span className="text-amber-500">⭐</span>
 <span>My Reviews</span>
 </div>
 <span className="text-slate-400">›</span>
 </a>
-<a className="flex items-center justify-between p-2 rounded-lg bg-brand-50/50 hover:bg-brand-50 text-brand-700 font-semibold transition" href="#">
+<a className="flex items-center justify-between p-2 rounded-lg bg-brand-50/50 hover:bg-brand-50 text-brand-700 font-semibold transition" href="/techpoints">
 <div className="flex items-center gap-2.5">
 <span className="text-brand-500">🪙</span>
 <span>TechPoints</span>
 </div>
 <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-brand-500 text-white">2,450 pts</span>
 </a>
-<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="#">
+<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="/coupons">
 <div className="flex items-center gap-2.5">
 <span className="text-emerald-500">🎟️</span>
 <span>Coupons</span>
 </div>
 <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">3 Valid</span>
 </a>
-<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="#">
+<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="/notifications">
 <div className="flex items-center gap-2.5">
 <span className="text-purple-500">🔔</span>
 <span>Notifications</span>
 </div>
 <span className="w-2 h-2 rounded-full bg-brand-500"></span>
 </a>
-<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="#">
+<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="/dashboard">
 <div className="flex items-center gap-2.5">
 <span className="text-slate-600">📍</span>
 <span>Delivery Addresses</span>
 </div>
 <span className="text-slate-400">›</span>
 </a>
-<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="#">
+<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="/payment-options">
 <div className="flex items-center gap-2.5">
 <span className="text-slate-600">💳</span>
 <span>Payment Methods</span>
@@ -342,14 +343,14 @@ export default function Page() {
 <div className="p-2.5 rounded-xl bg-gradient-to-tr from-brand-600 to-amber-500 text-white my-2">
 <div className="text-[9px] uppercase font-bold tracking-wider">VIP App Perk</div>
 <div className="text-xs font-black mt-0.5">Get 10% OFF</div>
-<p className="text-[8px] text-white/90">Use code: <span className="font-mono font-bold underline">NEXTZEN10</span></p>
+<p className="text-[8px] text-white/90">Use code: <span className="font-mono font-bold underline">WELCOME10</span></p>
 </div>
 
 <div className="pt-1">
-<a className="flex items-center gap-2 px-2 py-1.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 rounded-lg" href="#">
+<LogoutLink className="flex items-center gap-2 px-2 py-1.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 rounded-lg w-full text-left">
 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
 <span>Logout Account</span>
-</a>
+</LogoutLink>
 </div>
 </div>
 
