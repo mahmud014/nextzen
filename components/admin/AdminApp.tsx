@@ -1,0 +1,551 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { PRODUCTS, PRODUCT_SKU } from "@/lib/products";
+import { getSession, logout } from "@/lib/auth";
+import type { Order } from "@/lib/orders";
+
+interface Customer {
+  name: string;
+  email: string;
+  phone: string;
+  points: number;
+  role: string;
+  createdAt: string;
+}
+
+type View = "dashboard" | "products" | "orders" | "customers" | "inventory" | "analytics";
+
+const taka = (n: number) => `৳ ${n.toLocaleString("en-IN")}`;
+const STATUSES = ["Processing", "Shipped", "Delivered", "Cancelled"];
+const statusColor: Record<string, string> = {
+  Processing: "bg-amber-100 text-amber-800",
+  Shipped: "bg-blue-100 text-blue-800",
+  Delivered: "bg-emerald-100 text-emerald-800",
+  Cancelled: "bg-rose-100 text-rose-800",
+};
+
+const NAV: { id: View; label: string; path: string }[] = [
+  { id: "dashboard", label: "Dashboard", path: "M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" },
+  { id: "products", label: "Products", path: "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" },
+  { id: "orders", label: "Orders", path: "M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" },
+  { id: "customers", label: "Customers", path: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" },
+  { id: "inventory", label: "Inventory", path: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" },
+];
+
+export default function AdminApp() {
+  const router = useRouter();
+  const [view, setView] = useState<View>("dashboard");
+  const [orders, setOrders] = useState<Order[] | null>(null);
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [query, setQuery] = useState("");
+  const [error, setError] = useState("");
+  const session = typeof window !== "undefined" ? getSession() : null;
+
+  useEffect(() => {
+    fetch("/api/admin/overview")
+      .then(async (r) => {
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(data.error ?? "Failed to load");
+        setOrders(data.orders ?? []);
+        setCustomers(data.customers ?? []);
+      })
+      .catch((e) => {
+        setOrders([]);
+        setError(e instanceof Error ? e.message : "Failed to load data");
+      });
+  }, []);
+
+  const stats = useMemo(() => {
+    const list = orders ?? [];
+    const valid = list.filter((o) => o.status !== "Cancelled");
+    return {
+      revenue: valid.reduce((a, o) => a + o.total, 0),
+      orders: list.length,
+      pending: list.filter((o) => o.status === "Processing").length,
+      customers: customers.length,
+      points: customers.reduce((a, c) => a + c.points, 0),
+    };
+  }, [orders, customers]);
+
+  const soldByName = useMemo(() => {
+    const map = new Map<string, number>();
+    (orders ?? [])
+      .filter((o) => o.status !== "Cancelled")
+      .forEach((o) => o.items.forEach((i) => map.set(i.name, (map.get(i.name) ?? 0) + i.qty)));
+    return map;
+  }, [orders]);
+
+  const topProducts = useMemo(
+    () => [...soldByName.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5),
+    [soldByName]
+  );
+
+  const q = query.trim().toLowerCase();
+  const shownOrders = (orders ?? []).filter(
+    (o) =>
+      !q ||
+      o.id.toLowerCase().includes(q) ||
+      o.name.toLowerCase().includes(q) ||
+      o.phone.includes(q) ||
+      o.email.toLowerCase().includes(q)
+  );
+  const shownCustomers = customers.filter(
+    (c) =>
+      !q ||
+      c.name.toLowerCase().includes(q) ||
+      c.email.toLowerCase().includes(q) ||
+      c.phone.includes(q)
+  );
+  const shownProducts = PRODUCTS.filter(
+    (p) =>
+      !q ||
+      p.name.toLowerCase().includes(q) ||
+      p.brand.toLowerCase().includes(q) ||
+      (PRODUCT_SKU[p.slug] ?? "").toLowerCase().includes(q)
+  );
+
+  const changeStatus = async (id: string, status: string) => {
+    setOrders((prev) =>
+      (prev ?? []).map((o) => (o.id === id ? { ...o, status } : o))
+    );
+    await fetch("/api/admin/orders", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, status }),
+    }).catch(() => {});
+  };
+
+  const last7 = useMemo(() => {
+    const days: { label: string; revenue: number; count: number }[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      const dayOrders = (orders ?? []).filter(
+        (o) => o.date.slice(0, 10) === key && o.status !== "Cancelled"
+      );
+      days.push({
+        label: d.toLocaleDateString("en-GB", { weekday: "short" }),
+        revenue: dayOrders.reduce((a, o) => a + o.total, 0),
+        count: dayOrders.length,
+      });
+    }
+    return days;
+  }, [orders]);
+  const maxDay = Math.max(1, ...last7.map((d) => d.revenue));
+
+  const kpi = (label: string, value: string, sub: string, bar: string) => (
+    <div className="bg-white p-5 rounded-xl border border-slate-200/80 shadow-xs relative overflow-hidden">
+      <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">{label}</span>
+      <div className="mt-2 text-2xl font-black text-slate-900 tracking-tight">{value}</div>
+      <p className="mt-1 text-xs text-slate-400">{sub}</p>
+      <div className={`absolute bottom-0 left-0 right-0 h-1 ${bar}`} />
+    </div>
+  );
+
+  const orderTable = (list: Order[], withStatus: boolean) => (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="text-left text-xs uppercase tracking-wider text-slate-400 border-b border-slate-100">
+            <th className="py-3 pr-3">Order</th>
+            <th className="py-3 pr-3">Customer</th>
+            <th className="py-3 pr-3">Items</th>
+            <th className="py-3 pr-3">Payment</th>
+            <th className="py-3 pr-3">Total</th>
+            <th className="py-3">Status</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">
+          {list.map((o) => (
+            <tr key={o.id} className="hover:bg-slate-50/60">
+              <td className="py-3 pr-3">
+                <Link href="/order-tracking" className="font-bold text-slate-900 hover:text-brand">#{o.id}</Link>
+                <div className="text-[11px] text-slate-400">
+                  {new Date(o.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                </div>
+              </td>
+              <td className="py-3 pr-3">
+                <div className="font-semibold text-slate-800">{o.name}</div>
+                <div className="text-[11px] text-slate-400">{o.phone} • {o.address}</div>
+              </td>
+              <td className="py-3 pr-3 text-slate-600">
+                {o.items.reduce((a, i) => a + i.qty, 0)} item(s)
+                <div className="text-[11px] text-slate-400 line-clamp-1">{o.items[0]?.name}</div>
+              </td>
+              <td className="py-3 pr-3 text-slate-600">{o.payment}</td>
+              <td className="py-3 pr-3 font-bold text-slate-900">{taka(o.total)}</td>
+              <td className="py-3">
+                {withStatus ? (
+                  <select
+                    value={o.status}
+                    onChange={(e) => changeStatus(o.id, e.target.value)}
+                    className={`text-[11px] font-bold px-2 py-1 rounded-full border-0 cursor-pointer ${statusColor[o.status] ?? "bg-slate-100 text-slate-700"}`}
+                  >
+                    {STATUSES.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <span className={`text-[11px] font-bold px-2 py-1 rounded-full ${statusColor[o.status] ?? "bg-slate-100 text-slate-700"}`}>
+                    {o.status}
+                  </span>
+                )}
+              </td>
+            </tr>
+          ))}
+          {list.length === 0 && (
+            <tr>
+              <td colSpan={6} className="py-10 text-center text-sm text-slate-400">
+                {orders === null ? "Loading orders…" : "No orders yet."}
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+
+  return (
+    <div className="flex h-screen overflow-hidden font-sans text-slate-800 antialiased">
+      <aside className="w-64 bg-sidebar-bg flex flex-col shrink-0 border-r border-slate-800 text-slate-300 select-none z-30">
+        <div className="h-16 flex items-center px-6 gap-3 border-b border-sidebar-border bg-slate-900/60">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-orange-400 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-brand-500/20">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M13 10V3L4 14h7v7l9-11h-7z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" />
+            </svg>
+          </div>
+          <div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-white font-bold tracking-tight text-base">Next<span className="text-brand-500">Zen</span></span>
+              <span className="text-[10px] uppercase font-semibold tracking-wider bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded border border-slate-700">OS</span>
+            </div>
+            <p className="text-[11px] text-slate-400">Commerce Admin</p>
+          </div>
+        </div>
+
+        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+          <div className="px-3 pb-2 text-[10px] font-semibold text-slate-300 uppercase tracking-wider">Main Navigation</div>
+          {NAV.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setView(item.id)}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm group transition-colors ${
+                view === item.id
+                  ? "bg-brand-500 text-white font-medium shadow-md shadow-brand-500/20"
+                  : "text-slate-300 hover:text-white hover:bg-slate-800/80"
+              }`}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d={item.path} strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+              </svg>
+              <span className="flex-1 text-left">{item.label}</span>
+              {item.id === "products" && (
+                <span className="text-xs bg-slate-800 text-slate-300 py-0.5 px-2 rounded-full border border-slate-700">{PRODUCTS.length}</span>
+              )}
+              {item.id === "orders" && stats.pending > 0 && (
+                <span className="text-xs bg-emerald-500/20 text-emerald-400 font-semibold py-0.5 px-2 rounded-full border border-emerald-500/30">{stats.pending} new</span>
+              )}
+              {item.id === "customers" && (
+                <span className="text-xs bg-slate-800 text-slate-300 py-0.5 px-2 rounded-full border border-slate-700">{stats.customers}</span>
+              )}
+            </button>
+          ))}
+          <div className="px-3 pt-4 pb-2 text-[10px] font-semibold text-slate-300 uppercase tracking-wider">Reports &amp; Config</div>
+          <button
+            type="button"
+            onClick={() => setView("analytics")}
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm group transition-colors ${
+              view === "analytics"
+                ? "bg-brand-500 text-white font-medium shadow-md shadow-brand-500/20"
+                : "text-slate-300 hover:text-white hover:bg-slate-800/80"
+            }`}
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+            </svg>
+            <span className="flex-1 text-left">Analytics</span>
+          </button>
+          <Link href="/coupons" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 text-sm transition-colors">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+            </svg>
+            <span className="flex-1">Coupons</span>
+          </Link>
+          <Link href="/settings" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 text-sm transition-colors">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+              <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+            </svg>
+            <span className="flex-1">Settings</span>
+          </Link>
+        </nav>
+
+        <div className="p-3 border-t border-sidebar-border bg-slate-900/80">
+          <div className="flex items-center gap-3 p-2 rounded-lg">
+            <div className="w-9 h-9 rounded-full bg-slate-700 flex items-center justify-center font-semibold text-white text-xs ring-2 ring-brand-500/50">
+              {(session?.name ?? "Admin").slice(0, 2).toUpperCase()}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-semibold text-white truncate">{session?.name ?? "Store Admin"}</p>
+              <p className="text-[11px] text-slate-300 truncate">{session?.email ?? "admin@nextzen.com.bd"}</p>
+            </div>
+            <button
+              aria-label="Logout"
+              title="Logout"
+              className="text-slate-300 hover:text-rose-400 p-1 rounded"
+              onClick={() => {
+                logout();
+                router.push("/login");
+              }}
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <div className="flex-1 flex flex-col h-full overflow-hidden">
+        <header className="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0 z-20">
+          <div>
+            <h1 className="text-xl font-bold text-slate-900 capitalize">{view}</h1>
+            <div className="flex items-center gap-2 mt-0.5">
+              <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 ring-4 ring-emerald-100" />
+              <span className="text-xs font-medium text-slate-500">
+                Live Store: <span className="text-slate-700 font-semibold">nextzen-omega.vercel.app</span> (Operational)
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="relative w-64 md:w-80">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+                </svg>
+              </span>
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-3 py-2 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all"
+                placeholder="Search SKU, customer, or order #..."
+                type="text"
+              />
+            </div>
+            <Link href="/" target="_blank" className="hidden lg:flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 border border-slate-200 rounded-lg hover:bg-slate-50 transition">
+              <span>Live Store</span>
+            </Link>
+            <button
+              type="button"
+              title="Pending orders"
+              onClick={() => setView("orders")}
+              className="relative p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+              </svg>
+              {stats.pending > 0 && (
+                <span className="absolute top-1 right-1 min-w-4 h-4 px-0.5 bg-brand-500 text-white text-[9px] font-bold rounded-full ring-2 ring-white flex items-center justify-center">
+                  {stats.pending}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setView("products")}
+              className="flex items-center gap-1.5 bg-brand-500 hover:bg-brand-600 text-white font-medium text-xs px-3.5 py-2 rounded-lg shadow-sm shadow-brand-500/30 transition"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M12 4v16m8-8H4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+              </svg>
+              <span>Add Product</span>
+            </button>
+          </div>
+        </header>
+
+        <main className="flex-1 overflow-y-auto px-6 py-6 space-y-6 bg-slate-50/60">
+          {error && (
+            <div className="bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-xl px-4 py-3">
+              Data load failed: {error}
+            </div>
+          )}
+
+          {view === "dashboard" && (
+            <>
+              <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {kpi("Total Revenue", taka(stats.revenue), "All non-cancelled orders", "bg-gradient-to-r from-brand-500 to-amber-500")}
+                {kpi("Orders Received", String(stats.orders), `${stats.pending} pending fulfillment`, "bg-blue-500")}
+                {kpi("Registered Customers", String(stats.customers), "Accounts in database", "bg-emerald-500")}
+                {kpi("TechPoints Issued", stats.points.toLocaleString("en-IN"), "Customer points balance", "bg-purple-500")}
+              </section>
+              <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
+                <div className="flex items-center justify-between pb-3">
+                  <h3 className="font-bold text-slate-900">Recent Orders</h3>
+                  <button type="button" onClick={() => setView("orders")} className="text-xs font-medium text-brand-600 hover:text-brand-700">
+                    View All
+                  </button>
+                </div>
+                {orderTable((orders ?? []).slice(0, 5), false)}
+              </section>
+              <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
+                <h3 className="font-bold text-slate-900 pb-3">Top Selling Products</h3>
+                {topProducts.length === 0 ? (
+                  <p className="text-sm text-slate-400 py-4">No sales yet — orders will appear here.</p>
+                ) : (
+                  <ul className="divide-y divide-slate-100">
+                    {topProducts.map(([name, qty]) => (
+                      <li key={name} className="py-2.5 flex items-center justify-between text-sm">
+                        <span className="text-slate-700 line-clamp-1">{name}</span>
+                        <span className="font-bold text-slate-900">{qty} sold</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </>
+          )}
+
+          {view === "orders" && (
+            <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
+              <h3 className="font-bold text-slate-900 pb-1">All Orders ({shownOrders.length})</h3>
+              <p className="text-xs text-slate-400 pb-3">Status বদলালে customer-এর tracking page-এও বদলে যাবে।</p>
+              {orderTable(shownOrders, true)}
+            </section>
+          )}
+
+          {view === "customers" && (
+            <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
+              <h3 className="font-bold text-slate-900 pb-3">Registered Customers ({shownCustomers.length})</h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-xs uppercase tracking-wider text-slate-400 border-b border-slate-100">
+                      <th className="py-3 pr-3">Customer</th>
+                      <th className="py-3 pr-3">Phone</th>
+                      <th className="py-3 pr-3">Orders</th>
+                      <th className="py-3 pr-3">TechPoints</th>
+                      <th className="py-3">Joined</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {shownCustomers.map((c) => (
+                      <tr key={c.email} className="hover:bg-slate-50/60">
+                        <td className="py-3 pr-3">
+                          <div className="font-semibold text-slate-800">{c.name}</div>
+                          <div className="text-[11px] text-slate-400">{c.email}</div>
+                        </td>
+                        <td className="py-3 pr-3 text-slate-600">{c.phone || "—"}</td>
+                        <td className="py-3 pr-3 text-slate-600">
+                          {(orders ?? []).filter((o) => o.email === c.email).length}
+                        </td>
+                        <td className="py-3 pr-3 font-bold text-slate-900">{c.points.toLocaleString("en-IN")}</td>
+                        <td className="py-3 text-slate-600">
+                          {c.createdAt
+                            ? new Date(c.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+                            : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                    {shownCustomers.length === 0 && (
+                      <tr>
+                        <td colSpan={5} className="py-10 text-center text-sm text-slate-400">No customers yet.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {(view === "products" || view === "inventory") && (
+            <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
+              <h3 className="font-bold text-slate-900 pb-1">
+                {view === "products" ? `Products (${shownProducts.length})` : `Inventory (${shownProducts.length})`}
+              </h3>
+              <p className="text-xs text-slate-400 pb-3">
+                Catalog এখন code থেকে আসে — নতুন product যোগ করতে Mahmud-কে বললেই হবে। Stock count backend-এ যোগ হলে এখানে দেখাবে।
+              </p>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-xs uppercase tracking-wider text-slate-400 border-b border-slate-100">
+                      <th className="py-3 pr-3">Product</th>
+                      <th className="py-3 pr-3">SKU</th>
+                      <th className="py-3 pr-3">Category</th>
+                      <th className="py-3 pr-3">Price</th>
+                      <th className="py-3 pr-3">Rating</th>
+                      <th className="py-3">Sold</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {shownProducts.map((p) => (
+                      <tr key={p.slug} className="hover:bg-slate-50/60">
+                        <td className="py-3 pr-3">
+                          <Link href={`/product/${p.slug}`} className="flex items-center gap-3">
+                            <span className={`w-10 h-10 rounded-lg bg-gradient-to-br ${p.tile} flex items-center justify-center text-xl shrink-0`}>{p.emoji}</span>
+                            <span>
+                              <span className="block font-semibold text-slate-800 line-clamp-1">{p.name}</span>
+                              <span className="block text-[11px] text-slate-400">{p.brand}</span>
+                            </span>
+                          </Link>
+                        </td>
+                        <td className="py-3 pr-3 text-slate-600">{PRODUCT_SKU[p.slug] ?? "—"}</td>
+                        <td className="py-3 pr-3 text-slate-600">{p.category}</td>
+                        <td className="py-3 pr-3 font-bold text-slate-900">{taka(p.price)}</td>
+                        <td className="py-3 pr-3 text-slate-600">★ {p.rating} ({p.reviews})</td>
+                        <td className="py-3 font-bold text-slate-900">{soldByName.get(p.name) ?? 0}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {view === "analytics" && (
+            <>
+              <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {kpi("Total Revenue", taka(stats.revenue), "All time", "bg-gradient-to-r from-brand-500 to-amber-500")}
+                {kpi("Average Order", taka(stats.orders ? Math.round(stats.revenue / Math.max(1, (orders ?? []).filter((o) => o.status !== "Cancelled").length)) : 0), "Per non-cancelled order", "bg-blue-500")}
+                {kpi("Delivered", String((orders ?? []).filter((o) => o.status === "Delivered").length), "Completed orders", "bg-emerald-500")}
+                {kpi("Cancelled", String((orders ?? []).filter((o) => o.status === "Cancelled").length), "Cancelled orders", "bg-rose-500")}
+              </section>
+              <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
+                <h3 className="font-bold text-slate-900 pb-4">Revenue — Last 7 Days</h3>
+                <div className="flex items-end gap-3 h-40">
+                  {last7.map((d, i) => (
+                    <div key={i} className="flex-1 flex flex-col items-center gap-2">
+                      <span className="text-[11px] font-bold text-slate-700">{d.revenue ? taka(d.revenue) : ""}</span>
+                      <div
+                        className="w-full max-w-14 rounded-t-lg bg-gradient-to-t from-brand-600 to-orange-400"
+                        style={{ height: `${Math.max(4, (d.revenue / maxDay) * 110)}px` }}
+                      />
+                      <span className="text-[11px] text-slate-400">{d.label} • {d.count}</span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+              <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
+                <h3 className="font-bold text-slate-900 pb-3">Payment Methods</h3>
+                {["Cash on Delivery", "bKash", "Nagad", "Rocket"].map((m) => {
+                  const list = (orders ?? []).filter((o) => o.payment === m && o.status !== "Cancelled");
+                  return (
+                    <div key={m} className="py-2 flex items-center justify-between text-sm border-b border-slate-50 last:border-0">
+                      <span className="text-slate-700">{m}</span>
+                      <span className="font-bold text-slate-900">{list.length} orders • {taka(list.reduce((a, o) => a + o.total, 0))}</span>
+                    </div>
+                  );
+                })}
+              </section>
+            </>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
