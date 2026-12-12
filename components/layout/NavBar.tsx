@@ -14,7 +14,7 @@ import { useLanguage } from "@/lib/language";
 export default function NavBar() {
   const pathname = usePathname();
   const { t } = useLanguage();
-  const [open, setOpen] = useState<"browse" | "categories" | "brands" | null>(
+  const [open, setOpen] = useState<"browse" | "brands" | null>(
     null
   );
   const isShop = pathname === "/shop" || pathname.startsWith("/product");
@@ -102,41 +102,9 @@ export default function NavBar() {
             {open === "browse" && categoryPanel}
           </div>
 
-          <Link className={pathname === "/" ? active : idle} href="/">
-            {t("home")}
-          </Link>
           <Link className={isShop ? active : idle} href="/shop">
             {t("shop")}
           </Link>
-
-          <div
-            className="relative"
-            onMouseEnter={() => setOpen("categories")}
-            onMouseLeave={() => setOpen(null)}
-          >
-            <button
-              className="px-4 py-3 text-ink-secondary hover:text-brand transition-colors flex items-center gap-1 font-semibold"
-              onClick={() =>
-                setOpen(open === "categories" ? null : "categories")
-              }
-            >
-              {t("categories")}
-              <svg
-                className="w-3 h-3 text-gray-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  d="M19 9l-7 7-7-7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                ></path>
-              </svg>
-            </button>
-            {open === "categories" && categoryPanel}
-          </div>
 
           <Link
             className="px-4 py-3 text-brand hover:text-brand-hover transition-colors flex items-center gap-1.5 font-bold"
@@ -195,6 +163,13 @@ export default function NavBar() {
             )}
           </div>
 
+          <Link
+            className={pathname === "/techpoints" ? active : idle}
+            href="/techpoints"
+          >
+            {t("techPoints")}
+          </Link>
+
           <Link className={idle} href="/corporate">
             {t("corporateOrders")}
           </Link>
@@ -215,9 +190,12 @@ export default function NavBar() {
             ></path>
           </svg>
           <span className="text-gray-500 font-normal">24/7 Hotline:</span>
-          <span className="font-bold text-ink-primary">
-            09612-NEXTZEN (63989)
-          </span>
+          <a
+            href="tel:+8801799649027"
+            className="font-bold text-ink-primary hover:text-brand transition-colors"
+          >
+            +880 1799-649027
+          </a>
         </div>
       </div>
     </nav>

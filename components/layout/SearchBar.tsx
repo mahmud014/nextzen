@@ -37,6 +37,17 @@ export default function SearchBar() {
     router.push(qs ? `/shop?${qs}` : "/shop");
   };
 
+  const pickCategory = (c: string) => {
+    setCategory(c);
+    setCatOpen(false);
+    setSugOpen(false);
+    const params = new URLSearchParams();
+    if (query.trim()) params.set("q", query.trim());
+    if (c) params.set("category", c);
+    const qs = params.toString();
+    router.push(qs ? `/shop?${qs}` : "/shop");
+  };
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     goShop();
@@ -79,10 +90,7 @@ export default function SearchBar() {
               <button
                 type="button"
                 className="w-full px-3.5 py-2 text-xs font-semibold text-ink-secondary hover:bg-brand-light hover:text-brand flex items-center gap-2"
-                onClick={() => {
-                  setCategory("");
-                  setCatOpen(false);
-                }}
+                onClick={() => pickCategory("")}
               >
                 🛒 {t("allCategories")}
               </button>
@@ -91,10 +99,7 @@ export default function SearchBar() {
                   key={c}
                   type="button"
                   className="w-full px-3.5 py-2 text-xs font-semibold text-ink-secondary hover:bg-brand-light hover:text-brand flex items-center gap-2"
-                  onClick={() => {
-                    setCategory(c);
-                    setCatOpen(false);
-                  }}
+                  onClick={() => pickCategory(c)}
                 >
                   {CATEGORY_EMOJI[c] ?? "📦"} {c}
                 </button>

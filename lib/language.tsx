@@ -22,6 +22,7 @@ const DICT = {
     newArrivals: "New Arrivals",
     officialBrands: "Official Brands",
     corporateOrders: "Corporate Orders",
+    techPoints: "TechPoints",
     allCategories: "All Categories",
     searchPlaceholder:
       "Search original fast chargers, earbuds, power banks, smartwatch...",
@@ -36,6 +37,7 @@ const DICT = {
     newArrivals: "নতুন এসেছে",
     officialBrands: "অফিসিয়াল ব্র্যান্ড",
     corporateOrders: "কর্পোরেট অর্ডার",
+    techPoints: "টেকপয়েন্টস",
     allCategories: "সব ক্যাটাগরি",
     searchPlaceholder:
       "অরিজিনাল ফাস্ট চার্জার, ইয়ারবাড, পাওয়ার ব্যাংক, স্মার্টওয়াচ খুঁজুন...",

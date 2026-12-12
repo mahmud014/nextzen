@@ -30,7 +30,7 @@ export default function AnnouncementBar() {
             Flash Sale Live
           </span>
           <p className="truncate">
-            Free delivery on selected orders over ৳3,000 | 100% Genuine Tech
+            Free delivery on orders over ৳5,000 | 100% Genuine Tech
             Products | Cash on Delivery Available Nationwide
           </p>
         </div>
