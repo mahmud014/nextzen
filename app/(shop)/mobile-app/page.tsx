@@ -1,4 +1,3 @@
-import LogoutLink from "@/components/account/LogoutLink";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -145,7 +144,7 @@ export default function Page() {
 <span className="text-[9px] uppercase font-bold tracking-wider bg-white/20 px-1.5 py-0.5 rounded">Special 50% OFF</span>
 <h3 className="text-xs font-black mt-1 leading-tight">Upgrade Your <br />Everyday Tech</h3>
 <p className="text-[9px] text-white/90 mt-0.5">Top GaN chargers &amp; audio gear</p>
-<button className="mt-2 bg-slate-900 text-white text-[9px] font-bold px-2.5 py-1 rounded-md shadow">Shop Now</button>
+<span className="inline-block mt-2 bg-slate-900 text-white text-[9px] font-bold px-2.5 py-1 rounded-md shadow cursor-default select-none">Shop Now</span>
 
 <div className="absolute -right-2 -bottom-2 w-14 h-14 bg-white/10 rounded-full flex items-center justify-center">
 <svg className="w-9 h-9 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"></path></svg>
@@ -270,75 +269,75 @@ export default function Page() {
 <span className="inline-block mt-0.5 px-1.5 py-0.2 rounded text-[8px] font-semibold bg-brand-100 text-brand-700">Pro VIP Tier</span>
 </div>
 </div>
-<button className="text-slate-400 hover:text-slate-600 p-1">
+<span className="text-slate-400 p-1 cursor-default select-none">
 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
-</button>
+</span>
 </div>
 
 <div className="flex-1 overflow-y-auto no-scrollbar p-2 space-y-1 text-slate-700 text-[11px]">
-<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="/order-tracking">
+<div className="flex items-center justify-between p-2 rounded-lg font-medium cursor-default select-none">
 <div className="flex items-center gap-2.5">
 <span className="text-brand-500">📦</span>
 <span>My Orders</span>
 </div>
 <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">12</span>
-</a>
-<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="/wishlist">
+</div>
+<div className="flex items-center justify-between p-2 rounded-lg font-medium cursor-default select-none">
 <div className="flex items-center gap-2.5">
 <span className="text-rose-500">❤️</span>
 <span>Wishlist</span>
 </div>
 <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">6</span>
-</a>
-<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="/compare">
+</div>
+<div className="flex items-center justify-between p-2 rounded-lg font-medium cursor-default select-none">
 <div className="flex items-center gap-2.5">
 <span className="text-blue-500">⚖️</span>
 <span>Compare Gadgets</span>
 </div>
 <span className="text-slate-400">›</span>
-</a>
-<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="/dashboard">
+</div>
+<div className="flex items-center justify-between p-2 rounded-lg font-medium cursor-default select-none">
 <div className="flex items-center gap-2.5">
 <span className="text-amber-500">⭐</span>
 <span>My Reviews</span>
 </div>
 <span className="text-slate-400">›</span>
-</a>
-<a className="flex items-center justify-between p-2 rounded-lg bg-brand-50/50 hover:bg-brand-50 text-brand-700 font-semibold transition" href="/techpoints">
+</div>
+<div className="flex items-center justify-between p-2 rounded-lg bg-brand-50/50 text-brand-700 font-semibold cursor-default select-none">
 <div className="flex items-center gap-2.5">
 <span className="text-brand-500">🪙</span>
 <span>TechPoints</span>
 </div>
 <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-brand-500 text-white">2,450 pts</span>
-</a>
-<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="/coupons">
+</div>
+<div className="flex items-center justify-between p-2 rounded-lg font-medium cursor-default select-none">
 <div className="flex items-center gap-2.5">
 <span className="text-emerald-500">🎟️</span>
 <span>Coupons</span>
 </div>
 <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">3 Valid</span>
-</a>
-<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="/notifications">
+</div>
+<div className="flex items-center justify-between p-2 rounded-lg font-medium cursor-default select-none">
 <div className="flex items-center gap-2.5">
 <span className="text-purple-500">🔔</span>
 <span>Notifications</span>
 </div>
 <span className="w-2 h-2 rounded-full bg-brand-500"></span>
-</a>
-<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="/dashboard">
+</div>
+<div className="flex items-center justify-between p-2 rounded-lg font-medium cursor-default select-none">
 <div className="flex items-center gap-2.5">
 <span className="text-slate-600">📍</span>
 <span>Delivery Addresses</span>
 </div>
 <span className="text-slate-400">›</span>
-</a>
-<a className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition font-medium" href="/payment-options">
+</div>
+<div className="flex items-center justify-between p-2 rounded-lg font-medium cursor-default select-none">
 <div className="flex items-center gap-2.5">
 <span className="text-slate-600">💳</span>
 <span>Payment Methods</span>
 </div>
 <span className="text-slate-400">›</span>
-</a>
+</div>
 
 <div className="p-2.5 rounded-xl bg-gradient-to-tr from-brand-600 to-amber-500 text-white my-2">
 <div className="text-[9px] uppercase font-bold tracking-wider">VIP App Perk</div>
@@ -347,10 +346,10 @@ export default function Page() {
 </div>
 
 <div className="pt-1">
-<LogoutLink className="flex items-center gap-2 px-2 py-1.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 rounded-lg w-full text-left">
+<div className="flex items-center gap-2 px-2 py-1.5 text-[11px] font-semibold text-rose-600 rounded-lg w-full cursor-default select-none">
 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
 <span>Logout Account</span>
-</LogoutLink>
+</div>
 </div>
 </div>
 
