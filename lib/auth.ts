@@ -24,15 +24,6 @@ export interface Session {
 const USERS_KEY = "nextzen-users";
 const SESSION_KEY = "nextzen-session";
 
-export const ADMIN_EMAIL = "admin@nextzen.com.bd";
-const ADMIN_PASSWORD = "NextZen@2026";
-const ADMIN_USER: StoredUser = {
-  name: "Store Admin",
-  email: ADMIN_EMAIL,
-  phone: "+880961263989",
-  password: ADMIN_PASSWORD,
-  role: "admin",
-};
 
 function readUsers(): StoredUser[] {
   if (typeof window === "undefined") return [];
@@ -104,7 +95,7 @@ const digits = (s: string) => s.replace(/\D/g, "");
 function findByIdentifier(identifier: string): StoredUser | undefined {
   const id = identifier.trim().toLowerCase();
   const idDigits = digits(identifier);
-  const all = [ADMIN_USER, ...readUsers()];
+  const all = readUsers();
   return all.find(
     (u) =>
       u.email.toLowerCase() === id ||
@@ -192,13 +183,13 @@ export async function registerUser(input: {
 export function getUserContact(
   email: string
 ): { name: string; phone: string } | null {
-  const all = [ADMIN_USER, ...readUsers()];
+  const all = readUsers();
   const user = all.find((u) => u.email.toLowerCase() === email.toLowerCase());
   return user ? { name: user.name, phone: user.phone } : null;
 }
 
 export function getUserCreatedAt(email: string): string | null {
-  const all = [ADMIN_USER, ...readUsers()];
+  const all = readUsers();
   const user = all.find((u) => u.email.toLowerCase() === email.toLowerCase());
   return user?.createdAt ?? null;
 }

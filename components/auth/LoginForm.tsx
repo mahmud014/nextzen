@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ADMIN_EMAIL, loginUser } from "@/lib/auth";
+import { loginUser } from "@/lib/auth";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -141,10 +141,6 @@ export default function LoginForm() {
           </span>
         </button>
       </form>
-      <p className="text-center text-[11px] text-on-surface-variant mt-4">
-        Admin demo login: <span className="font-bold">{ADMIN_EMAIL}</span> /
-        NextZen@2026
-      </p>
     </>
   );
 }

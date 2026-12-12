@@ -5,7 +5,7 @@ import { User } from "@/lib/models";
 import { signToken, SESSION_COOKIE, cookieOptions } from "@/lib/jwt";
 
 const ADMIN_EMAIL = "admin@nextzen.com.bd";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "admin12345";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const digits = (s: string) => s.replace(/\D/g, "");
 
 export async function POST(req: Request) {
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
       );
 
     // Preset store admin (until a real admin account is created in DB)
-    if (id === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+    if (ADMIN_PASSWORD && id === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
       const session = { name: "Store Admin", email: ADMIN_EMAIL, role: "admin" as const };
       const token = await signToken(session);
       const res = NextResponse.json({ session, points: 0 });
