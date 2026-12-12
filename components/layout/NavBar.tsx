@@ -170,6 +170,13 @@ export default function NavBar() {
             {t("techPoints")}
           </Link>
 
+          <Link
+            className={pathname === "/coupons" ? active : idle}
+            href="/coupons"
+          >
+            {t("coupons")}
+          </Link>
+
           <Link className={idle} href="/corporate">
             {t("corporateOrders")}
           </Link>

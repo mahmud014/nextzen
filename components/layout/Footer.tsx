@@ -5,7 +5,7 @@ export default function Footer() {
     <div className="max-w-7xl mx-auto px-6 py-12">
     <div className="grid grid-cols-12 gap-8 pb-10 border-b border-gray-100">
 
-    <div className="col-span-4 space-y-4">
+    <div className="col-span-12 sm:col-span-6 lg:col-span-3 space-y-4">
     <a className="inline-flex items-center" href="/">
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img src={LOGO_FULL} alt="NextZen - Tech That Moves You Forward" className="h-14 w-auto" />
@@ -14,11 +14,11 @@ export default function Footer() {
                 NextZen is Bangladesh's premier destination for original lifestyle tech, high-speed GaN chargers, ANC audio, and premium gadgets with official warranty protection.
               </p>
     <div className="flex items-center space-x-3 text-gray-400 text-xs font-semibold">
-    <span className="text-ink-primary">Headquarters:</span> Level 5, Tech Tower, Gulshan-2, Dhaka-1212
+    <span className="text-ink-primary">Hotline:</span> <a className="hover:text-brand transition-colors font-bold" href="tel:+8801799649027">+880 1799-649027</a>
               </div>
     </div>
 
-    <div className="col-span-2 space-y-3">
+    <div className="col-span-6 sm:col-span-3 lg:col-span-2 space-y-3">
     <h4 className="text-xs font-bold uppercase tracking-wider text-ink-primary">Quick Links</h4>
     <ul className="space-y-2 text-xs">
     <li><a className="hover:text-brand transition-colors" href="/about">About Us</a></li>
@@ -26,10 +26,12 @@ export default function Footer() {
     <li><a className="hover:text-brand transition-colors" href="/warranty">Official Brand Warranty</a></li>
     <li><a className="hover:text-brand transition-colors" href="/corporate">Corporate Sales (B2B)</a></li>
     <li><a className="hover:text-brand transition-colors" href="/techpoints">NextZen TechPoints</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/mobile-app">NextZen Mobile App</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/search">Search Products</a></li>
     </ul>
     </div>
 
-    <div className="col-span-3 space-y-3">
+    <div className="col-span-6 sm:col-span-3 lg:col-span-3 space-y-3">
     <h4 className="text-xs font-bold uppercase tracking-wider text-ink-primary">Top Categories</h4>
     <ul className="space-y-2 text-xs">
     <li><a className="hover:text-brand transition-colors" href="/shop?category=Chargers">GaN Fast Wall Chargers (65W - 140W)</a></li>
@@ -40,14 +42,27 @@ export default function Footer() {
     </ul>
     </div>
 
-    <div className="col-span-3 space-y-3">
+    <div className="col-span-6 sm:col-span-3 lg:col-span-2 space-y-3">
     <h4 className="text-xs font-bold uppercase tracking-wider text-ink-primary">Customer Care</h4>
     <ul className="space-y-2 text-xs">
     <li><a className="hover:text-brand transition-colors" href="/returns">7 Days Return &amp; Refund Policy</a></li>
     <li><a className="hover:text-brand transition-colors" href="/shipping">Shipping &amp; Delivery Timeline</a></li>
     <li><a className="hover:text-brand transition-colors" href="/payment-options">EMI &amp; Payment Options</a></li>
     <li><a className="hover:text-brand transition-colors" href="/privacy">Privacy Policy &amp; Terms</a></li>
-    <li className="pt-1 text-xs text-brand font-bold">Email: support@nextzen.com.bd</li>
+    <li className="pt-1 text-xs text-brand font-bold">Email: anik955720@gmail.com</li>
+    </ul>
+    </div>
+
+    <div className="col-span-6 sm:col-span-3 lg:col-span-2 space-y-3">
+    <h4 className="text-xs font-bold uppercase tracking-wider text-ink-primary">My Account</h4>
+    <ul className="space-y-2 text-xs">
+    <li><a className="hover:text-brand transition-colors" href="/dashboard">My Dashboard</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/wishlist">My Wishlist</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/compare">Compare Products</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/coupons">Coupons &amp; Offers</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/notifications">Notifications</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/settings">Account Settings</a></li>
+    <li><a className="hover:text-brand transition-colors" href="/login">Login / Register</a></li>
     </ul>
     </div>
     </div>
