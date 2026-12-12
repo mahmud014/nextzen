@@ -14,7 +14,7 @@ export default function Page() {
 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-2 text-xs text-slate-500 flex items-center gap-2">
 <a className="hover:text-slate-800" href="/">Home</a>
 <span>/</span>
-<span className="text-slate-800 font-medium">09. Mobile App Experience (Desktop View)</span>
+<span className="text-slate-800 font-medium">Mobile App</span>
 </div>
 
 <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12" id="app-download-section">
