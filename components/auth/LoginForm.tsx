@@ -13,9 +13,9 @@ export default function LoginForm() {
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = loginUser(identifier, password);
+    const res = await loginUser(identifier, password);
     if (!res.ok) {
       setError(res.error);
       return;

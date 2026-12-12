@@ -49,17 +49,27 @@ export default function OrderTrackingPage() {
     }
   }, []);
 
-  const track = (raw?: string) => {
+  const track = async (raw?: string) => {
     const found = findOrder(raw ?? query);
-    if (!found) {
-      setOrder(null);
-      setError(
-        "Order not found in this browser. Please check the order ID from your confirmation page (e.g. NZ-123456)."
-      );
+    if (found) {
+      setError("");
+      setOrder(found);
       return;
     }
-    setError("");
-    setOrder(found);
+    try {
+      const id = (raw ?? query).trim().toUpperCase().replace(/^#/, "");
+      const res = await fetch(`/api/orders/track?id=${encodeURIComponent(id)}`);
+      const data = await res.json();
+      if (data.order) {
+        setError("");
+        setOrder(data.order);
+        return;
+      }
+    } catch { /* fall through */ }
+    setOrder(null);
+    setError(
+      "Order not found. Please check the order ID from your confirmation page (e.g. NZ-123456)."
+    );
   };
 
   const current = order ? stepIndex(order.status) : 0;

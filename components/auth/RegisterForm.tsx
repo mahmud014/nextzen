@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { registerUser } from "@/lib/auth";
-import { addPoints } from "@/lib/orders";
 
 function strengthOf(pw: string): { score: number; label: string } {
   let score = 0;
@@ -32,7 +31,7 @@ export default function RegisterForm() {
 
   const strength = strengthOf(password);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password.length < 8) {
       setError("Password must be at least 8 characters.");
@@ -42,7 +41,7 @@ export default function RegisterForm() {
       setError("Passwords do not match.");
       return;
     }
-    const res = registerUser({
+    const res = await registerUser({
       name,
       email,
       phone: `+880${mobile.replace(/\D/g, "")}`,
@@ -53,7 +52,6 @@ export default function RegisterForm() {
       return;
     }
     // Advertised signup bonus: 150 TechPoints credited instantly.
-    addPoints(email.trim().toLowerCase(), 150);
     router.push("/dashboard");
   };
 

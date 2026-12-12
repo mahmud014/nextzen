@@ -82,6 +82,12 @@ export function createOrder(input: Omit<Order, "id" | "date" | "status" | "point
   write(ORDERS_KEY, all);
   if (pointsEarned > 0) addPoints(input.email, pointsEarned);
   window.localStorage.setItem(LAST_ORDER_KEY, id);
+  // Mirror to the server so the order survives across devices.
+  fetch("/api/orders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(order),
+  }).catch(() => {});
   return order;
 }
 

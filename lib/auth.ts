@@ -71,6 +71,32 @@ export function getSession(): Session | null {
 export function logout() {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(SESSION_KEY);
+  fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+}
+
+function mirrorServerUser(session: Session, points?: number, phone?: string) {
+  window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  const users = readUsers();
+  const existing = users.find((u) => u.email === session.email);
+  if (!existing) {
+    users.push({
+      createdAt: new Date().toISOString(),
+      name: session.name,
+      email: session.email,
+      phone: phone ?? "",
+      password: "",
+      role: session.role,
+    });
+    writeUsers(users);
+  }
+  if (typeof points === "number") {
+    try {
+      const raw = window.localStorage.getItem("nextzen-points");
+      const all = raw ? JSON.parse(raw) : {};
+      all[session.email] = points;
+      window.localStorage.setItem("nextzen-points", JSON.stringify(all));
+    } catch { /* noop */ }
+  }
 }
 
 const digits = (s: string) => s.replace(/\D/g, "");
@@ -90,39 +116,77 @@ export type AuthResult =
   | { ok: true; session: Session }
   | { ok: false; error: string };
 
-export function loginUser(identifier: string, password: string): AuthResult {
-  const user = findByIdentifier(identifier);
-  if (!user || user.password !== password) {
-    return { ok: false, error: "Invalid email/mobile or password. Please try again." };
+export async function loginUser(
+  identifier: string,
+  password: string
+): Promise<AuthResult> {
+  try {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identifier, password }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.session) {
+      mirrorServerUser(data.session, data.points);
+      return { ok: true, session: data.session };
+    }
+    if (res.status === 401) {
+      return { ok: false, error: data.error ?? "Invalid email/mobile or password. Please try again." };
+    }
+    throw new Error("api unavailable");
+  } catch {
+    // Offline/DB fallback: browser store
+    const user = findByIdentifier(identifier);
+    if (!user || user.password !== password) {
+      return { ok: false, error: "Invalid email/mobile or password. Please try again." };
+    }
+    return { ok: true, session: saveSession(user) };
   }
-  return { ok: true, session: saveSession(user) };
 }
 
-export function registerUser(input: {
+export async function registerUser(input: {
   name: string;
   email: string;
   phone: string;
   password: string;
-}): AuthResult {
+}): Promise<AuthResult> {
   const email = input.email.trim().toLowerCase();
-  if (findByIdentifier(email)) {
-    return {
-      ok: false,
-      error: "This email is already registered. Please log in instead.",
+  try {
+    const res = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...input, email }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.session) {
+      mirrorServerUser(data.session, data.points, input.phone);
+      return { ok: true, session: data.session };
+    }
+    if (res.status === 409 || res.status === 400) {
+      return { ok: false, error: data.error ?? "Could not register. Please try again." };
+    }
+    throw new Error("api unavailable");
+  } catch {
+    if (findByIdentifier(email)) {
+      return {
+        ok: false,
+        error: "This email is already registered. Please log in instead.",
+      };
+    }
+    const user: StoredUser = {
+      createdAt: new Date().toISOString(),
+      name: input.name.trim(),
+      email,
+      phone: input.phone.trim(),
+      password: input.password,
+      role: "customer",
     };
+    const users = readUsers();
+    users.push(user);
+    writeUsers(users);
+    return { ok: true, session: saveSession(user) };
   }
-  const user: StoredUser = {
-    createdAt: new Date().toISOString(),
-    name: input.name.trim(),
-    email,
-    phone: input.phone.trim(),
-    password: input.password,
-    role: "customer",
-  };
-  const users = readUsers();
-  users.push(user);
-  writeUsers(users);
-  return { ok: true, session: saveSession(user) };
 }
 
 export function getUserContact(

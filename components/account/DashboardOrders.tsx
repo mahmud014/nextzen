@@ -12,7 +12,19 @@ export default function DashboardOrders() {
 
   useEffect(() => {
     const session = getSession();
-    setOrders(session ? getOrders(session.email) : []);
+    if (!session) {
+      setOrders([]);
+      return;
+    }
+    setOrders(getOrders(session.email));
+    fetch("/api/orders")
+      .then((r) => r.json())
+      .then((data) => {
+        if (Array.isArray(data.orders) && data.orders.length > 0) {
+          setOrders(data.orders);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   return (
