@@ -17,7 +17,7 @@ interface Customer {
   createdAt: string;
 }
 
-type View = "dashboard" | "products" | "orders" | "customers" | "inventory" | "analytics";
+type View = "dashboard" | "products" | "orders" | "customers" | "inventory" | "analytics" | "coupons" | "settings";
 
 const taka = (n: number) => `৳ ${n.toLocaleString("en-IN")}`;
 const STATUSES = ["Processing", "Shipped", "Delivered", "Cancelled"];
@@ -277,19 +277,19 @@ export default function AdminApp() {
             </svg>
             <span className="flex-1 text-left">Analytics</span>
           </button>
-          <Link href="/coupons" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 text-sm transition-colors">
+          <button type="button" onClick={() => { setView("coupons"); setSidebarOpen(false); }} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${view === "coupons" ? "bg-brand-500 text-white font-medium shadow-md shadow-brand-500/20" : "text-slate-300 hover:text-white hover:bg-slate-800/80"}`}>
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
             </svg>
-            <span className="flex-1">Coupons</span>
-          </Link>
-          <Link href="/settings" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 text-sm transition-colors">
+            <span className="flex-1 text-left">Coupons</span>
+          </button>
+          <button type="button" onClick={() => { setView("settings"); setSidebarOpen(false); }} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${view === "settings" ? "bg-brand-500 text-white font-medium shadow-md shadow-brand-500/20" : "text-slate-300 hover:text-white hover:bg-slate-800/80"}`}>
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
               <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
             </svg>
-            <span className="flex-1">Settings</span>
-          </Link>
+            <span className="flex-1 text-left">Settings</span>
+          </button>
         </nav>
 
         <div className="p-3 border-t border-sidebar-border bg-slate-900/80">
@@ -616,6 +616,61 @@ export default function AdminApp() {
                 })}
               </section>
             </>
+          )}
+          {view === "coupons" && (
+            <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
+              <h3 className="font-bold text-slate-900 pb-1">Coupons</h3>
+              <p className="text-xs text-slate-400 pb-4">
+                Coupon এখন code থেকে চলে — নতুন coupon যোগ করতে Mahmud-কে বললেই হবে।
+              </p>
+              <div className="border border-dashed border-brand-500/50 bg-orange-50/60 rounded-xl p-5 flex flex-wrap items-center gap-4 justify-between">
+                <div>
+                  <div className="text-lg font-black tracking-wider text-slate-900">WELCOME10</div>
+                  <div className="text-xs text-slate-500 mt-0.5">10% off subtotal at checkout</div>
+                </div>
+                <div className="flex items-center gap-6 text-center">
+                  <div>
+                    <div className="text-xl font-black text-slate-900">
+                      {(orders ?? []).filter((o) => (o.discount ?? 0) > 0).length}
+                    </div>
+                    <div className="text-[11px] text-slate-400">times used</div>
+                  </div>
+                  <div>
+                    <div className="text-xl font-black text-slate-900">
+                      {taka((orders ?? []).reduce((a, o) => a + (o.discount ?? 0), 0))}
+                    </div>
+                    <div className="text-[11px] text-slate-400">total discount given</div>
+                  </div>
+                  <span className="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">Active</span>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {view === "settings" && (
+            <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
+              <h3 className="font-bold text-slate-900 pb-4">Store Settings</h3>
+              <div className="divide-y divide-slate-100 text-sm">
+                {[
+                  ["Store name", "NextZen — Tech That Moves You Forward"],
+                  ["Live store", "nextzen-omega.vercel.app"],
+                  ["Hotline", "+880 1799-649027"],
+                  ["Delivery charge", "৳60 flat, free on orders ৳5,000+"],
+                  ["Payment methods", "Cash on Delivery, bKash, Nagad, Rocket"],
+                  ["TechPoints", "1 point per ৳10 spent, 150-point signup bonus"],
+                  ["Admin account", session?.email ?? "admin@nextzen.com.bd"],
+                  ["Admin password", "Vercel environment variable (ADMIN_PASSWORD) থেকে বদলাতে হয়"],
+                ].map(([k, v]) => (
+                  <div key={k} className="py-3 flex flex-wrap gap-2 items-center justify-between">
+                    <span className="font-semibold text-slate-700">{k}</span>
+                    <span className="text-slate-500">{v}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-slate-400 pt-4">
+                কোনো setting বদলাতে চাইলে Mahmud-কে বলো — code থেকে বদলে live করে দেবো।
+              </p>
+            </section>
           )}
         </main>
       </div>
