@@ -219,10 +219,6 @@ export default function AdminApp() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={LOGO_HEADER} alt="NextZen" className="h-8 w-auto" />
           </Link>
-          <div className="min-w-0">
-            <span className="text-[10px] uppercase font-semibold tracking-wider bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded border border-slate-700">OS</span>
-            <p className="text-[11px] text-slate-400 mt-1">Commerce Admin</p>
-          </div>
         </div>
 
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
