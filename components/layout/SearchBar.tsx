@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useProducts } from "@/lib/store-data";
 import { useRouter } from "next/navigation";
-import { CATEGORIES, CATEGORY_EMOJI, PRODUCTS } from "@/lib/products";
+import {CATEGORIES, CATEGORY_EMOJI} from "@/lib/products";
 import { useCurrency } from "@/lib/currency";
 import { useLanguage } from "@/lib/language";
 
 export default function SearchBar() {
+  const PRODUCTS = useProducts();
   const router = useRouter();
   const { t } = useLanguage();
   const { format } = useCurrency();

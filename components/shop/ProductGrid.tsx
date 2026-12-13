@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useProducts } from "@/lib/store-data";
 import { useSearchParams } from "next/navigation";
-import { PRODUCTS } from "@/lib/products";
+
 import ProductCard from "@/components/shop/ProductCard";
 
 export default function ProductGrid() {
+  const PRODUCTS = useProducts();
   const params = useSearchParams();
   const category = params.get("category");
   const brand = params.get("brand");

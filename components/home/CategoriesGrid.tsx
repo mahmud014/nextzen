@@ -1,6 +1,11 @@
-import { CATEGORIES, CATEGORY_EMOJI, PRODUCTS, categoryCount } from "@/lib/products";
+"use client";
+
+import { CATEGORY_EMOJI } from "@/lib/products";
+import { useProducts } from "@/lib/store-data";
 
 export default function CategoriesGrid() {
+  const PRODUCTS = useProducts();
+  const CATEGORIES = Array.from(new Set(PRODUCTS.map((p) => p.category)));
   return (
     <section data-purpose="shop-by-category">
     <div className="flex items-center justify-between mb-4">
@@ -20,7 +25,7 @@ export default function CategoriesGrid() {
       {CATEGORY_EMOJI[c]}
       </div>
       <span className="text-xs font-bold text-ink-primary group-hover:text-brand transition-colors">{c}</span>
-      <span className="text-[10px] text-gray-400">{categoryCount(c)} Items</span>
+      <span className="text-[10px] text-gray-400">{PRODUCTS.filter((p) => p.category === c).length} Items</span>
       </a>
     ))}
     <a className="group flex flex-col items-center text-center p-3 bg-white rounded-2xl border border-gray-200/80 hover:border-brand hover:shadow-card-hover transition-all" href="/shop">

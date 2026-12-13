@@ -1,12 +1,14 @@
 "use client";
 
 import { Suspense, useState } from "react";
+import { useProducts } from "@/lib/store-data";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CATEGORIES, PRODUCTS } from "@/lib/products";
+import {CATEGORIES} from "@/lib/products";
 import ProductCard from "@/components/shop/ProductCard";
 
 function SearchInner() {
+  const PRODUCTS = useProducts();
   const params = useSearchParams();
   const router = useRouter();
   const q = params.get("q") ?? "";

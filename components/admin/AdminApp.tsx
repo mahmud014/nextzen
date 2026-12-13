@@ -17,6 +17,17 @@ interface Customer {
   createdAt: string;
 }
 
+interface AdminProduct {
+  slug: string; name: string; brand: string; category: string;
+  price: number; oldPrice: number; rating: number; reviews: number;
+  emoji: string; sku: string; stock: number; active: boolean; flash: boolean;
+  description: string; features: string[];
+}
+interface AdminCoupon {
+  code: string; type: "percent" | "fixed"; value: number;
+  minSubtotal: number; active: boolean;
+}
+
 type View = "dashboard" | "products" | "orders" | "customers" | "inventory" | "analytics" | "coupons" | "settings";
 
 const taka = (n: number) => `৳ ${n.toLocaleString("en-IN")}`;
@@ -45,6 +56,13 @@ export default function AdminApp() {
   const [error, setError] = useState("");
   const [notifOpen, setNotifOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [adminProducts, setAdminProducts] = useState<AdminProduct[]>([]);
+  const [coupons, setCoupons] = useState<AdminCoupon[]>([]);
+  const [settingsForm, setSettingsForm] = useState<Record<string, string>>({});
+  const [notice, setNotice] = useState("");
+  const [editing, setEditing] = useState<AdminProduct | null>(null);
+  const [showProductForm, setShowProductForm] = useState(false);
+  const [couponForm, setCouponForm] = useState({ code: "", type: "percent", value: "", minSubtotal: "0" });
   const session = typeof window !== "undefined" ? getSession() : null;
 
   useEffect(() => {
@@ -59,7 +77,111 @@ export default function AdminApp() {
         setOrders([]);
         setError(e instanceof Error ? e.message : "Failed to load data");
       });
+    fetch("/api/admin/products").then((r) => r.json()).then((d) => setAdminProducts(d.products ?? [])).catch(() => {});
+    fetch("/api/admin/coupons").then((r) => r.json()).then((d) => setCoupons(d.coupons ?? [])).catch(() => {});
+    fetch("/api/settings").then((r) => r.json()).then((d) => {
+      if (d.settings) {
+        setSettingsForm(Object.fromEntries(Object.entries(d.settings).map(([k, v]) => [k, String(v)])));
+      }
+    }).catch(() => {});
   }, []);
+
+  const flashNotice = (msg: string) => {
+    setNotice(msg);
+    setTimeout(() => setNotice(""), 3500);
+  };
+
+  const saveProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editing) return;
+    const isNew = !adminProducts.some((x) => x.slug === editing.slug) || editing.slug === "";
+    const payload = { ...editing, price: Number(editing.price), oldPrice: Number(editing.oldPrice), stock: Number(editing.stock) };
+    const r = await fetch("/api/admin/products", {
+      method: isNew ? "POST" : "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { flashNotice(d.error ?? "Save failed"); return; }
+    const list = await (await fetch("/api/admin/products")).json();
+    setAdminProducts(list.products ?? []);
+    setShowProductForm(false);
+    setEditing(null);
+    flashNotice(isNew ? "Product added — shop-e live hoye geche" : "Product updated — shop-e live");
+  };
+
+  const deleteProduct = async (slug: string, name: string) => {
+    if (!window.confirm(`"${name}" delete korbe? Shop theke sore jabe.`)) return;
+    await fetch("/api/admin/products", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug }),
+    });
+    setAdminProducts((prev) => prev.filter((x) => x.slug !== slug));
+    flashNotice("Product deleted");
+  };
+
+  const toggleProduct = async (prod: AdminProduct) => {
+    const next = { ...prod, active: !prod.active };
+    setAdminProducts((prev) => prev.map((x) => (x.slug === prod.slug ? next : x)));
+    await fetch("/api/admin/products", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug: prod.slug, active: next.active }),
+    });
+  };
+
+  const saveCoupon = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const r = await fetch("/api/admin/coupons", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        code: couponForm.code, type: couponForm.type,
+        value: Number(couponForm.value), minSubtotal: Number(couponForm.minSubtotal || 0),
+      }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { flashNotice(d.error ?? "Coupon save failed"); return; }
+    setCoupons((prev) => [...prev, d.coupon]);
+    setCouponForm({ code: "", type: "percent", value: "", minSubtotal: "0" });
+    flashNotice("Coupon created — checkout-e kaj korbe");
+  };
+
+  const toggleCoupon = async (c: AdminCoupon) => {
+    const next = { ...c, active: !c.active };
+    setCoupons((prev) => prev.map((x) => (x.code === c.code ? next : x)));
+    await fetch("/api/admin/coupons", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: c.code, active: next.active }),
+    });
+  };
+
+  const deleteCoupon = async (code: string) => {
+    if (!window.confirm(`Coupon ${code} delete korbe?`)) return;
+    await fetch("/api/admin/coupons", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    });
+    setCoupons((prev) => prev.filter((x) => x.code !== code));
+    flashNotice("Coupon deleted");
+  };
+
+  const saveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const payload: Record<string, unknown> = { ...settingsForm };
+    ["deliveryCharge", "freeDeliveryThreshold", "pointsPerTaka", "signupBonus"].forEach((k) => {
+      if (payload[k] !== undefined) payload[k] = Number(payload[k]);
+    });
+    const r = await fetch("/api/admin/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    flashNotice(r.ok ? "Settings saved — shop-e live" : "Settings save failed");
+  };
 
   const stats = useMemo(() => {
     const list = orders ?? [];
@@ -430,7 +552,11 @@ export default function AdminApp() {
             </div>
             <button
               type="button"
-              onClick={() => setView("products")}
+              onClick={() => {
+                setView("products");
+                setEditing({ slug: "", name: "", brand: "", category: "Accessories", price: 0, oldPrice: 0, rating: 4.5, reviews: 0, emoji: "📦", sku: "", stock: 50, active: true, flash: false, description: "", features: [] });
+                setShowProductForm(true);
+              }}
               className="flex items-center gap-1.5 bg-brand-500 hover:bg-brand-600 text-white font-medium text-xs px-3.5 py-2 rounded-lg shadow-sm shadow-brand-500/30 transition"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -442,6 +568,11 @@ export default function AdminApp() {
         </header>
 
         <main className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5 sm:space-y-6 bg-slate-50/60">
+          {notice && (
+            <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold rounded-xl px-4 py-3">
+              {notice}
+            </div>
+          )}
           {error && (
             <div className="bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-xl px-4 py-3">
               Data load failed: {error}
@@ -537,49 +668,149 @@ export default function AdminApp() {
 
           {(view === "products" || view === "inventory") && (
             <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
-              <h3 className="font-bold text-slate-900 pb-1">
-                {view === "products" ? `Products (${shownProducts.length})` : `Inventory (${shownProducts.length})`}
-              </h3>
-              <p className="text-xs text-slate-400 pb-3">
-                Catalog এখন code থেকে আসে — নতুন product যোগ করতে Mahmud-কে বললেই হবে। Stock count backend-এ যোগ হলে এখানে দেখাবে।
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
+                <h3 className="font-bold text-slate-900">
+                  {view === "products" ? `Products (${adminProducts.length})` : `Inventory (${adminProducts.length})`}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditing({ slug: "", name: "", brand: "", category: "Accessories", price: 0, oldPrice: 0, rating: 4.5, reviews: 0, emoji: "📦", sku: "", stock: 50, active: true, flash: false, description: "", features: [] });
+                    setShowProductForm(true);
+                  }}
+                  className="bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition"
+                >
+                  + Add Product
+                </button>
+              </div>
+
+              {showProductForm && editing && (
+                <form onSubmit={saveProduct} className="border border-orange-200 bg-orange-50/50 rounded-xl p-4 mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <div className="sm:col-span-2">
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">Product name *</label>
+                    <input required value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} className="mt-1 w-full text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white" placeholder="e.g. UGREEN 100W GaN Charger" />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">Emoji</label>
+                    <input value={editing.emoji} onChange={(e) => setEditing({ ...editing, emoji: e.target.value })} className="mt-1 w-full text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white" />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">Brand</label>
+                    <input value={editing.brand} onChange={(e) => setEditing({ ...editing, brand: e.target.value })} className="mt-1 w-full text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white" placeholder="UGREEN" />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">Category</label>
+                    <input value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value })} className="mt-1 w-full text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white" placeholder="Chargers" />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">SKU</label>
+                    <input value={editing.sku} onChange={(e) => setEditing({ ...editing, sku: e.target.value })} className="mt-1 w-full text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white" />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">Price (৳) *</label>
+                    <input required type="number" min="1" value={editing.price || ""} onChange={(e) => setEditing({ ...editing, price: Number(e.target.value) })} className="mt-1 w-full text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white" />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">Old price (৳)</label>
+                    <input type="number" min="0" value={editing.oldPrice || ""} onChange={(e) => setEditing({ ...editing, oldPrice: Number(e.target.value) })} className="mt-1 w-full text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white" />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">Stock</label>
+                    <input type="number" min="0" value={editing.stock} onChange={(e) => setEditing({ ...editing, stock: Number(e.target.value) })} className="mt-1 w-full text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white" />
+                  </div>
+                  <div className="sm:col-span-2 lg:col-span-3">
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">Description</label>
+                    <textarea value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} rows={2} className="mt-1 w-full text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white" />
+                  </div>
+                  <label className="flex items-center gap-2 text-sm text-slate-700">
+                    <input type="checkbox" checked={editing.flash} onChange={(e) => setEditing({ ...editing, flash: e.target.checked })} />
+                    Flash Sale-e dekhao
+                  </label>
+                  <label className="flex items-center gap-2 text-sm text-slate-700">
+                    <input type="checkbox" checked={editing.active} onChange={(e) => setEditing({ ...editing, active: e.target.checked })} />
+                    Shop-e live (active)
+                  </label>
+                  <div className="flex gap-2 sm:col-span-2 lg:col-span-3">
+                    <button type="submit" className="bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition">
+                      {editing.slug ? "Save changes" : "Add product"}
+                    </button>
+                    <button type="button" onClick={() => { setShowProductForm(false); setEditing(null); }} className="text-sm font-semibold px-5 py-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition">
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              )}
+
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-left text-xs uppercase tracking-wider text-slate-400 border-b border-slate-100">
                       <th className="py-3 pr-3">Product</th>
                       <th className="py-3 pr-3">SKU</th>
-                      <th className="py-3 pr-3">Category</th>
                       <th className="py-3 pr-3">Price</th>
-                      <th className="py-3 pr-3">Rating</th>
-                      <th className="py-3">Sold</th>
+                      <th className="py-3 pr-3">Stock</th>
+                      <th className="py-3 pr-3">Sold</th>
+                      <th className="py-3 pr-3">Live</th>
+                      <th className="py-3">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {shownProducts.map((p) => (
-                      <tr key={p.slug} className="hover:bg-slate-50/60">
+                    {adminProducts
+                      .filter((p) => !q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q))
+                      .map((p) => (
+                      <tr key={p.slug} className={`hover:bg-slate-50/60 ${p.active ? "" : "opacity-50"}`}>
                         <td className="py-3 pr-3">
                           <Link href={`/product/${p.slug}`} className="flex items-center gap-3">
-                            <span className={`w-10 h-10 rounded-lg bg-gradient-to-br ${p.tile} flex items-center justify-center text-xl shrink-0`}>{p.emoji}</span>
+                            <span className="w-10 h-10 rounded-lg bg-orange-50 flex items-center justify-center text-xl shrink-0">{p.emoji}</span>
                             <span>
                               <span className="block font-semibold text-slate-800 line-clamp-1">{p.name}</span>
-                              <span className="block text-[11px] text-slate-400">{p.brand}</span>
+                              <span className="block text-[11px] text-slate-400">{p.brand} • {p.category}</span>
                             </span>
                           </Link>
                         </td>
-                        <td className="py-3 pr-3 text-slate-600">{PRODUCT_SKU[p.slug] ?? "—"}</td>
-                        <td className="py-3 pr-3 text-slate-600">{p.category}</td>
+                        <td className="py-3 pr-3 text-slate-600">{p.sku || "—"}</td>
                         <td className="py-3 pr-3 font-bold text-slate-900">{taka(p.price)}</td>
-                        <td className="py-3 pr-3 text-slate-600">★ {p.rating} ({p.reviews})</td>
-                        <td className="py-3 font-bold text-slate-900">{soldByName.get(p.name) ?? 0}</td>
+                        <td className="py-3 pr-3">
+                          <span className={p.stock <= 5 ? "font-bold text-rose-600" : "text-slate-600"}>{p.stock}</span>
+                        </td>
+                        <td className="py-3 pr-3 font-bold text-slate-900">{soldByName.get(p.name) ?? 0}</td>
+                        <td className="py-3 pr-3">
+                          <button
+                            type="button"
+                            onClick={() => toggleProduct(p)}
+                            className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${p.active ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"}`}
+                          >
+                            {p.active ? "Live" : "Hidden"}
+                          </button>
+                        </td>
+                        <td className="py-3">
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => { setEditing(p); setShowProductForm(true); }}
+                              className="text-xs font-semibold text-brand-600 hover:text-brand-700 border border-orange-200 rounded-lg px-3 py-1.5"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteProduct(p.slug, p.name)}
+                              className="text-xs font-semibold text-rose-600 hover:text-rose-700 border border-rose-200 rounded-lg px-3 py-1.5"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
                       </tr>
                     ))}
+                    {adminProducts.length === 0 && (
+                      <tr><td colSpan={7} className="py-10 text-center text-sm text-slate-400">Loading products…</td></tr>
+                    )}
                   </tbody>
                 </table>
               </div>
             </section>
           )}
-
           {view === "analytics" && (
             <>
               <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -619,57 +850,94 @@ export default function AdminApp() {
           )}
           {view === "coupons" && (
             <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
-              <h3 className="font-bold text-slate-900 pb-1">Coupons</h3>
-              <p className="text-xs text-slate-400 pb-4">
-                Coupon এখন code থেকে চলে — নতুন coupon যোগ করতে Mahmud-কে বললেই হবে।
-              </p>
-              <div className="border border-dashed border-brand-500/50 bg-orange-50/60 rounded-xl p-5 flex flex-wrap items-center gap-4 justify-between">
+              <h3 className="font-bold text-slate-900 pb-4">Coupons ({coupons.length})</h3>
+              <form onSubmit={saveCoupon} className="border border-orange-200 bg-orange-50/50 rounded-xl p-4 mb-5 grid grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                 <div>
-                  <div className="text-lg font-black tracking-wider text-slate-900">WELCOME10</div>
-                  <div className="text-xs text-slate-500 mt-0.5">10% off subtotal at checkout</div>
+                  <label className="text-[11px] font-bold text-slate-500 uppercase">Coupon code *</label>
+                  <input required value={couponForm.code} onChange={(e) => setCouponForm({ ...couponForm, code: e.target.value.toUpperCase() })} className="mt-1 w-full text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white font-mono" placeholder="EID20" />
                 </div>
-                <div className="flex items-center gap-6 text-center">
-                  <div>
-                    <div className="text-xl font-black text-slate-900">
-                      {(orders ?? []).filter((o) => (o.discount ?? 0) > 0).length}
-                    </div>
-                    <div className="text-[11px] text-slate-400">times used</div>
-                  </div>
-                  <div>
-                    <div className="text-xl font-black text-slate-900">
-                      {taka((orders ?? []).reduce((a, o) => a + (o.discount ?? 0), 0))}
-                    </div>
-                    <div className="text-[11px] text-slate-400">total discount given</div>
-                  </div>
-                  <span className="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">Active</span>
+                <div>
+                  <label className="text-[11px] font-bold text-slate-500 uppercase">Type</label>
+                  <select value={couponForm.type} onChange={(e) => setCouponForm({ ...couponForm, type: e.target.value })} className="mt-1 w-full text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white">
+                    <option value="percent">Percent (%)</option>
+                    <option value="fixed">Fixed (৳)</option>
+                  </select>
                 </div>
+                <div>
+                  <label className="text-[11px] font-bold text-slate-500 uppercase">Value *</label>
+                  <input required type="number" min="1" value={couponForm.value} onChange={(e) => setCouponForm({ ...couponForm, value: e.target.value })} className="mt-1 w-full text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white" placeholder="20" />
+                </div>
+                <div>
+                  <label className="text-[11px] font-bold text-slate-500 uppercase">Min order (৳)</label>
+                  <input type="number" min="0" value={couponForm.minSubtotal} onChange={(e) => setCouponForm({ ...couponForm, minSubtotal: e.target.value })} className="mt-1 w-full text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white" />
+                </div>
+                <button type="submit" className="bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition">
+                  + Create coupon
+                </button>
+              </form>
+              <div className="space-y-3">
+                {coupons.map((c) => (
+                  <div key={c.code} className={`border border-dashed rounded-xl p-4 flex flex-wrap items-center gap-4 justify-between ${c.active ? "border-brand-500/50 bg-orange-50/60" : "border-slate-200 opacity-60"}`}>
+                    <div>
+                      <div className="text-lg font-black tracking-wider text-slate-900">{c.code}</div>
+                      <div className="text-xs text-slate-500 mt-0.5">
+                        {c.type === "percent" ? `${c.value}% off` : `${taka(c.value)} off`}
+                        {c.minSubtotal > 0 ? ` • min order ${taka(c.minSubtotal)}` : ""}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button type="button" onClick={() => toggleCoupon(c)} className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${c.active ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"}`}>
+                        {c.active ? "Active" : "Off"}
+                      </button>
+                      <button type="button" onClick={() => deleteCoupon(c.code)} className="text-xs font-semibold text-rose-600 border border-rose-200 rounded-lg px-3 py-1.5">
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))}
+                {coupons.length === 0 && (
+                  <p className="text-sm text-slate-400 py-6 text-center">Loading coupons…</p>
+                )}
               </div>
+              <p className="text-xs text-slate-400 pt-4">
+                Mot discount dewa hoyeche: {taka((orders ?? []).reduce((a, o) => a + (o.discount ?? 0), 0))} •{" "}
+                {(orders ?? []).filter((o) => (o.discount ?? 0) > 0).length} order-e coupon use hoyeche
+              </p>
             </section>
           )}
 
           {view === "settings" && (
             <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
               <h3 className="font-bold text-slate-900 pb-4">Store Settings</h3>
-              <div className="divide-y divide-slate-100 text-sm">
-                {[
-                  ["Store name", "NextZen — Tech That Moves You Forward"],
-                  ["Live store", "nextzen-omega.vercel.app"],
-                  ["Hotline", "+880 1799-649027"],
-                  ["Delivery charge", "৳60 flat, free on orders ৳5,000+"],
-                  ["Payment methods", "Cash on Delivery, bKash, Nagad, Rocket"],
-                  ["TechPoints", "1 point per ৳10 spent, 150-point signup bonus"],
-                  ["Admin account", session?.email ?? "admin@nextzen.com.bd"],
-                  ["Admin password", "Vercel environment variable (ADMIN_PASSWORD) থেকে বদলাতে হয়"],
-                ].map(([k, v]) => (
-                  <div key={k} className="py-3 flex flex-wrap gap-2 items-center justify-between">
-                    <span className="font-semibold text-slate-700">{k}</span>
-                    <span className="text-slate-500">{v}</span>
+              <form onSubmit={saveSettings} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {([
+                  ["storeName", "Store name", "text"],
+                  ["tagline", "Tagline", "text"],
+                  ["hotline", "Hotline (navbar-e dekhabe)", "text"],
+                  ["deliveryCharge", "Delivery charge (৳)", "number"],
+                  ["freeDeliveryThreshold", "Free delivery from (৳)", "number"],
+                  ["pointsPerTaka", "TechPoints: 1 point per ৳", "number"],
+                  ["signupBonus", "Signup bonus points", "number"],
+                ] as [string, string, string][]).map(([key, label, type]) => (
+                  <div key={key}>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">{label}</label>
+                    <input
+                      type={type}
+                      value={settingsForm[key] ?? ""}
+                      onChange={(e) => setSettingsForm({ ...settingsForm, [key]: e.target.value })}
+                      className="mt-1 w-full text-sm border border-slate-200 rounded-lg px-3 py-2.5 bg-white"
+                    />
                   </div>
                 ))}
-              </div>
-              <p className="text-xs text-slate-400 pt-4">
-                কোনো setting বদলাতে চাইলে Mahmud-কে বলো — code থেকে বদলে live করে দেবো।
-              </p>
+                <div className="sm:col-span-2 flex flex-wrap items-center gap-3 pt-1">
+                  <button type="submit" className="bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold px-6 py-2.5 rounded-lg transition">
+                    Save settings
+                  </button>
+                  <span className="text-xs text-slate-400">
+                    Admin: {session?.email ?? "admin@nextzen.com.bd"} • Password Vercel theke bodlate hoy
+                  </span>
+                </div>
+              </form>
             </section>
           )}
         </main>

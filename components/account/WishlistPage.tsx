@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useProducts } from "@/lib/store-data";
 import Link from "next/link";
-import { PRODUCTS, discountPct, type Product } from "@/lib/products";
+import {discountPct, type Product} from "@/lib/products";
 import { useWishlist } from "@/lib/wishlist";
 import { useCart } from "@/lib/cart";
 import { useCurrency } from "@/lib/currency";
@@ -11,6 +12,7 @@ type Filter = "all" | "sale";
 type Sort = "new" | "low" | "high";
 
 export default function WishlistPage() {
+  const PRODUCTS = useProducts();
   const { slugs, remove, clear } = useWishlist();
   const { add } = useCart();
   const { format } = useCurrency();

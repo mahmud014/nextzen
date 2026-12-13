@@ -7,9 +7,8 @@ import { useCart } from "@/lib/cart";
 import { useCurrency } from "@/lib/currency";
 import { getSession, getUserContact } from "@/lib/auth";
 import { createOrder, getProfile, saveProfile } from "@/lib/orders";
+import { useSettings } from "@/lib/store-data";
 
-const FREE_SHIPPING_ABOVE = 5000;
-const SHIPPING_FEE = 60;
 
 const PAYMENTS = [
   { id: "cod", label: "Cash on Delivery", desc: "Pay when your order arrives", icon: "💵" },
@@ -21,6 +20,7 @@ const PAYMENTS = [
 export default function CheckoutPage() {
   const { detailed, subtotal, count, clear } = useCart();
   const { format } = useCurrency();
+  const settings = useSettings();
   const router = useRouter();
   const [payment, setPayment] = useState("cod");
   const [name, setName] = useState("");
@@ -46,22 +46,40 @@ export default function CheckoutPage() {
       if (profile.phone) setPhone(profile.phone);
     }
   }, []);
-  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_ABOVE ? 0 : SHIPPING_FEE;
+  const shipping = subtotal === 0 || subtotal >= settings.freeDeliveryThreshold ? 0 : settings.deliveryCharge;
   const [coupon, setCoupon] = useState("");
   const [couponMsg, setCouponMsg] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState("");
-  const discount =
-    appliedCoupon === "WELCOME10" ? Math.round(subtotal * 0.1) : 0;
+  const [couponDiscount, setCouponDiscount] = useState(0);
+  const discount = appliedCoupon ? couponDiscount : 0;
   const total = subtotal - discount + shipping;
 
-  const applyCoupon = () => {
+  const applyCoupon = async () => {
     const code = coupon.trim().toUpperCase();
-    if (code === "WELCOME10") {
-      setAppliedCoupon(code);
-      setCouponMsg("WELCOME10 applied — 10% off your order!");
-    } else {
-      setAppliedCoupon("");
-      setCouponMsg("Invalid coupon code.");
+    if (!code) return;
+    setCouponMsg("Checking…");
+    try {
+      const r = await fetch("/api/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, subtotal }),
+      });
+      const d = await r.json();
+      if (d.valid) {
+        setAppliedCoupon(code);
+        setCouponDiscount(d.discount);
+        setCouponMsg(
+          d.type === "percent"
+            ? `${code} applied — ${d.value}% off your order!`
+            : `${code} applied — ৳${d.value} off your order!`
+        );
+      } else {
+        setAppliedCoupon("");
+        setCouponDiscount(0);
+        setCouponMsg(d.error ?? "Invalid coupon code.");
+      }
+    } catch {
+      setCouponMsg("Could not check the coupon. Try again.");
     }
   };
 
@@ -280,7 +298,7 @@ export default function CheckoutPage() {
                 <input
                   value={coupon}
                   onChange={(e) => setCoupon(e.target.value)}
-                  placeholder="Coupon code (try WELCOME10)"
+                  placeholder="Coupon code"
                   className="flex-1 border border-neutral-border rounded-lg px-3 py-2 text-xs"
                 />
                 <button
@@ -297,7 +315,7 @@ export default function CheckoutPage() {
               )}
               {discount > 0 && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-neutral-muted">Coupon (WELCOME10)</span>
+                  <span className="text-neutral-muted">Coupon ({appliedCoupon})</span>
                   <span className="font-bold text-emerald-600">− {format(discount)}</span>
                 </div>
               )}

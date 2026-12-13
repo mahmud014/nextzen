@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useProducts } from "@/lib/store-data";
 import Link from "next/link";
-import { PRODUCTS, discountPct } from "@/lib/products";
+import {discountPct} from "@/lib/products";
 import { useCart } from "@/lib/cart";
 import { useCurrency } from "@/lib/currency";
 
 export default function FlashSale() {
+  const PRODUCTS = useProducts();
   const { add } = useCart();
   const { format } = useCurrency();
   const [t, setT] = useState({ h: 2, m: 14, s: 36 });

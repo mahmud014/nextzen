@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { PRODUCTS } from "@/lib/products";
+import { useProducts } from "@/lib/store-data";
+
 import ProductCard from "@/components/shop/ProductCard";
 
 const TABS = ["Trending Deals", "New Releases", "Best Sellers", "Top Rated"];
 
 export default function TrendingProducts() {
+  const PRODUCTS = useProducts();
   const [activeTab, setActiveTab] = useState("Trending Deals");
 
   const filtered =

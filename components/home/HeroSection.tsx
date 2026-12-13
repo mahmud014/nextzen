@@ -1,4 +1,7 @@
-import { CATEGORIES, PRODUCTS, categoryCount } from "@/lib/products";
+"use client";
+
+
+import { useProducts } from "@/lib/store-data";
 
 const ICON_PATHS: Record<string, string> = {
   Chargers: "M13 10V3L4 14h7v7l9-11h-7z",
@@ -9,6 +12,8 @@ const ICON_PATHS: Record<string, string> = {
 };
 
 export default function HeroSection() {
+  const PRODUCTS = useProducts();
+  const CATEGORIES = Array.from(new Set(PRODUCTS.map((p) => p.category)));
   return (
     <section className="grid grid-cols-12 gap-6 items-stretch" data-purpose="hero-promotional-split">
 
@@ -24,7 +29,7 @@ export default function HeroSection() {
     {c}
     </span>
     <span className="flex items-center gap-1">
-    <span className="text-[10px] text-gray-400">{categoryCount(c)}</span>
+    <span className="text-[10px] text-gray-400">{PRODUCTS.filter((p) => p.category === c).length}</span>
     <svg className="w-3.5 h-3.5 text-gray-300 group-hover:text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
     </span>
     </a>

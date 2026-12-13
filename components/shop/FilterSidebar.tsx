@@ -2,23 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  BRANDS,
-  CATEGORIES,
-  PRODUCTS,
-  categoryCount,
-} from "@/lib/products";
+import { BRANDS, CATEGORIES } from "@/lib/products";
+import { useProducts } from "@/lib/store-data";
 
-function brandCount(b: string): number {
-  return PRODUCTS.filter((p) => p.brand === b).length;
-}
-function ratingCount(min: number): number {
-  return PRODUCTS.filter((p) => p.rating >= min).length;
-}
-const flashCount = PRODUCTS.filter((p) => p.flash).length;
 const RATING_OPTIONS = [4.8, 4.5, 4.0];
 
 export default function FilterSidebar() {
+  const PRODUCTS = useProducts();
+  const brandCount = (b: string) => PRODUCTS.filter((p) => p.brand === b).length;
+  const ratingCount = (min: number) => PRODUCTS.filter((p) => p.rating >= min).length;
+  const flashCount = PRODUCTS.filter((p) => p.flash).length;
+  const categoryCount = (c: string) => PRODUCTS.filter((p) => p.category === c).length;
   const params = useSearchParams();
   const router = useRouter();
 

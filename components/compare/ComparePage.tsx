@@ -1,15 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useProducts } from "@/lib/store-data";
 import Link from "next/link";
-import {
-  discountPct,
-  getProduct,
-  PRODUCTS,
-  PRODUCT_SKU,
-  PRODUCT_SPECS,
-  type Product,
-} from "@/lib/products";
+import {discountPct, getProduct, PRODUCT_SKU, PRODUCT_SPECS, type Product} from "@/lib/products";
 import { COMPARE_MAX, useCompare } from "@/lib/compare";
 import { useCart } from "@/lib/cart";
 import { useCurrency } from "@/lib/currency";
@@ -21,6 +15,7 @@ const Star = ({ filled = true }: { filled?: boolean }) => (
 );
 
 export default function ComparePage() {
+  const PRODUCTS = useProducts();
   const compare = useCompare();
   const { add: addToCart } = useCart();
   const { format } = useCurrency();

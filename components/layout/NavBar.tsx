@@ -3,15 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  BRANDS,
-  CATEGORIES,
-  CATEGORY_EMOJI,
-  categoryCount,
-} from "@/lib/products";
+import { CATEGORY_EMOJI } from "@/lib/products";
+import { useProducts, useSettings } from "@/lib/store-data";
 import { useLanguage } from "@/lib/language";
 
 export default function NavBar() {
+  const PRODUCTS = useProducts();
+  const settings = useSettings();
+  const CATEGORIES = Array.from(new Set(PRODUCTS.map((p) => p.category)));
+  const BRANDS = Array.from(new Set(PRODUCTS.map((p) => p.brand).filter(Boolean)));
+  const categoryCount = (c: string) => PRODUCTS.filter((p) => p.category === c).length;
   const pathname = usePathname();
   const { t } = useLanguage();
   const [open, setOpen] = useState<"browse" | "brands" | null>(
@@ -191,10 +192,10 @@ export default function NavBar() {
           </svg>
           <span className="text-gray-500 font-normal">24/7 Hotline:</span>
           <a
-            href="tel:+8801799649027"
+            href={`tel:${settings.hotline.replace(/[^+0-9]/g, "")}`}
             className="font-bold text-ink-primary hover:text-brand transition-colors"
           >
-            +880 1799-649027
+            {settings.hotline}
           </a>
         </div>
       </div>
