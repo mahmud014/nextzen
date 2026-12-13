@@ -593,7 +593,7 @@ export default function AdminApp() {
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <div className="relative hidden md:block md:w-64 lg:w-80">
+            <div className="relative z-50 hidden md:block md:w-64 lg:w-80">
               <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
@@ -602,6 +602,14 @@ export default function AdminApp() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setQuery("");
+                  if (e.key === "Enter") {
+                    if (searchResults.products.length) setView("products");
+                    else if (searchResults.orders.length) setView("orders");
+                    else if (searchResults.customers.length) setView("customers");
+                  }
+                }}
                 className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-3 py-2 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all"
                 placeholder={t("searchPh")}
                 type="text"
@@ -615,7 +623,7 @@ export default function AdminApp() {
                     <div className="py-2">
                       <p className="px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">{t("products")}</p>
                       {searchResults.products.map((x) => (
-                        <button key={x.slug} type="button" onClick={() => setView("products")} className="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-50 text-left">
+                        <button key={x.slug} type="button" onClick={() => { setView("products"); setQuery(""); }} className="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-50 text-left">
                           <span className="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center shrink-0">{x.emoji}</span>
                           <span className="min-w-0">
                             <span className="block text-sm font-semibold text-slate-800 truncate">{x.name}</span>
@@ -629,7 +637,7 @@ export default function AdminApp() {
                     <div className="py-2 border-t border-slate-50">
                       <p className="px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">{t("orders")}</p>
                       {searchResults.orders.map((o) => (
-                        <button key={o.id} type="button" onClick={() => setView("orders")} className="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-50 text-left">
+                        <button key={o.id} type="button" onClick={() => { setView("orders"); setQuery(""); }} className="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-50 text-left">
                           <span className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">🧾</span>
                           <span className="min-w-0">
                             <span className="block text-sm font-semibold text-slate-800 truncate">{o.id} • {o.name}</span>
@@ -643,7 +651,7 @@ export default function AdminApp() {
                     <div className="py-2 border-t border-slate-50">
                       <p className="px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">{t("customers")}</p>
                       {searchResults.customers.map((c) => (
-                        <button key={c.email} type="button" onClick={() => setView("customers")} className="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-50 text-left">
+                        <button key={c.email} type="button" onClick={() => { setView("customers"); setQuery(""); }} className="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-50 text-left">
                           <span className="w-8 h-8 rounded-full bg-gradient-to-tr from-brand-600 to-orange-400 text-white flex items-center justify-center text-xs font-bold shrink-0">
                             {c.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
                           </span>
@@ -769,6 +777,60 @@ export default function AdminApp() {
             </button>
           </div>
         </header>
+        <div className="md:hidden bg-white border-b border-slate-100 px-4 py-2.5 relative z-50">
+          <div className="relative">
+            <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">🔍</span>
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Escape") setQuery(""); }}
+              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white"
+              placeholder={t("searchPh")}
+              type="text"
+            />
+            {q.length >= 2 && (
+              <>
+                <button type="button" aria-label="Close" onClick={() => setQuery("")} className="fixed inset-0 z-40 cursor-default" />
+                <div className="absolute left-0 right-0 mt-2 bg-white rounded-xl shadow-2xl border border-slate-100 z-50 overflow-hidden max-h-[65vh] overflow-y-auto">
+                  {searchResults.products.map((x) => (
+                    <button key={x.slug} type="button" onClick={() => { setView("products"); setQuery(""); }} className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 text-left">
+                      <span className="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center shrink-0">{x.emoji}</span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-slate-800 truncate">{x.name}</span>
+                        <span className="block text-[11px] text-slate-400">{x.sku} • {taka(x.price)} • stock {x.stock}</span>
+                      </span>
+                    </button>
+                  ))}
+                  {searchResults.orders.map((o) => (
+                    <button key={o.id} type="button" onClick={() => { setView("orders"); setQuery(""); }} className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 text-left border-t border-slate-50">
+                      <span className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">🧾</span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-slate-800 truncate">{o.id} • {o.name}</span>
+                        <span className="block text-[11px] text-slate-400">{o.status} • {taka(o.total)}</span>
+                      </span>
+                    </button>
+                  ))}
+                  {searchResults.customers.map((c) => (
+                    <button key={c.email} type="button" onClick={() => { setView("customers"); setQuery(""); }} className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 text-left border-t border-slate-50">
+                      <span className="w-8 h-8 rounded-full bg-gradient-to-tr from-brand-600 to-orange-400 text-white flex items-center justify-center text-xs font-bold shrink-0">
+                        {c.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-slate-800 truncate">{c.name}</span>
+                        <span className="block text-[11px] text-slate-400 truncate">{c.email}</span>
+                      </span>
+                    </button>
+                  ))}
+                  {searchResults.products.length === 0 && searchResults.orders.length === 0 && searchResults.customers.length === 0 && (
+                    <p className="px-4 py-5 text-sm text-slate-400 text-center">
+                      {lang === "bn" ? `“${query}” দিয়ে কিছু পাওয়া যায়নি` : `No results for “${query}”`}
+                    </p>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
 
         <main className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5 sm:space-y-6 bg-slate-50/60">
           {notice && (
