@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PRODUCTS, PRODUCT_SKU } from "@/lib/products";
+import { LOGO_HEADER } from "@/lib/logo-data";
 import { getSession, logout } from "@/lib/auth";
 import type { Order } from "@/lib/orders";
 
@@ -213,18 +214,14 @@ export default function AdminApp() {
   return (
     <div className="flex h-screen overflow-hidden font-sans text-slate-800 antialiased">
       <aside className="w-64 bg-sidebar-bg flex flex-col shrink-0 border-r border-slate-800 text-slate-300 select-none z-30">
-        <div className="h-16 flex items-center px-6 gap-3 border-b border-sidebar-border bg-slate-900/60">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-orange-400 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-brand-500/20">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path d="M13 10V3L4 14h7v7l9-11h-7z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" />
-            </svg>
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-white font-bold tracking-tight text-base">Next<span className="text-brand-500">Zen</span></span>
-              <span className="text-[10px] uppercase font-semibold tracking-wider bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded border border-slate-700">OS</span>
-            </div>
-            <p className="text-[11px] text-slate-400">Commerce Admin</p>
+        <div className="h-16 flex items-center px-4 gap-3 border-b border-sidebar-border bg-slate-900/60">
+          <Link href="/" className="bg-white rounded-lg px-2.5 py-1.5 flex items-center shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={LOGO_HEADER} alt="NextZen" className="h-8 w-auto" />
+          </Link>
+          <div className="min-w-0">
+            <span className="text-[10px] uppercase font-semibold tracking-wider bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded border border-slate-700">OS</span>
+            <p className="text-[11px] text-slate-400 mt-1">Commerce Admin</p>
           </div>
         </div>
 
