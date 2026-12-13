@@ -12,6 +12,9 @@ export async function GET() {
   let points = 0;
   let phone = "";
   let createdAt: string | null = null;
+  let name = session.name;
+  let address = "";
+  let city = "";
   try {
     await connectDB();
     const user = await User.findOne({ email: session.email });
@@ -19,7 +22,10 @@ export async function GET() {
       points = user.points;
       phone = user.phone ?? "";
       createdAt = user.createdAt?.toISOString() ?? null;
+      name = user.name;
+      address = user.profile?.address ?? "";
+      city = user.profile?.city ?? "";
     }
   } catch { /* DB optional for session read */ }
-  return NextResponse.json({ session, points, phone, createdAt });
+  return NextResponse.json({ session: { ...session, name }, points, phone, createdAt, address, city });
 }
