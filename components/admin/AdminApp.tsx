@@ -487,7 +487,7 @@ export default function AdminApp() {
         }`}
       >
         <div className="h-16 flex items-center px-4 gap-3 border-b border-sidebar-border bg-slate-900/60">
-          <Link href="/" className="bg-white rounded-lg px-2.5 py-1.5 flex items-center shrink-0">
+          <Link href="/" className="bg-white nz-keep-light rounded-lg px-2.5 py-1.5 flex items-center shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={LOGO_HEADER} alt="NextZen" className="h-8 w-auto" />
           </Link>

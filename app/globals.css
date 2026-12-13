@@ -80,3 +80,5 @@ html.nz-dark input::placeholder { color: #64748b; }
 html.nz-dark .hover\:bg-slate-50:hover { background-color: #16213a !important; }
 html.nz-dark .hover\:bg-slate-100:hover { background-color: #1e293b !important; }
 html.nz-dark .shadow-xs, html.nz-dark .shadow-sm { box-shadow: none; }
+html.nz-dark .bg-slate-50\/60 { background-color: #0b1220 !important; }
+html.nz-dark .nz-keep-light { background-color: #ffffff !important; }
