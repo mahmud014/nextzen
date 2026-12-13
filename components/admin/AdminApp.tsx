@@ -94,6 +94,7 @@ export default function AdminApp() {
   const [pwForm, setPwForm] = useState({ current: "", next: "", confirm: "" });
   const [chartTab, setChartTab] = useState<"revenue" | "volume" | "profit">("revenue");
   const [orderFilter, setOrderFilter] = useState("All");
+  const [range, setRange] = useState<"7d" | "month" | "30d" | "all">("all");
   const t = (k: string) => STR[k]?.[lang] ?? k;
   useEffect(() => {
     const saved = window.localStorage.getItem("nextzen-admin-lang");
@@ -243,8 +244,20 @@ export default function AdminApp() {
     flashNotice(r.ok ? "Settings saved — shop-e live" : "Settings save failed");
   };
 
-  const stats = useMemo(() => {
+  const rangeOrders = useMemo(() => {
     const list = orders ?? [];
+    if (range === "all") return list;
+    const now = new Date();
+    const from = new Date(now);
+    if (range === "7d") from.setDate(now.getDate() - 7);
+    else if (range === "30d") from.setDate(now.getDate() - 30);
+    else from.setDate(1);
+    from.setHours(0, 0, 0, 0);
+    return list.filter((o) => new Date(o.date) >= from);
+  }, [orders, range]);
+
+  const stats = useMemo(() => {
+    const list = rangeOrders;
     const valid = list.filter((o) => o.status !== "Cancelled");
     return {
       revenue: valid.reduce((a, o) => a + o.total, 0),
@@ -253,7 +266,7 @@ export default function AdminApp() {
       customers: customers.length,
       points: customers.reduce((a, c) => a + c.points, 0),
     };
-  }, [orders, customers]);
+  }, [rangeOrders, customers]);
 
   const soldByName = useMemo(() => {
     const map = new Map<string, number>();
@@ -262,6 +275,23 @@ export default function AdminApp() {
       .forEach((o) => o.items.forEach((i) => map.set(i.name, (map.get(i.name) ?? 0) + i.qty)));
     return map;
   }, [orders]);
+
+  const trend = useMemo(() => {
+    const list = orders ?? [];
+    const days = range === "7d" ? 7 : range === "30d" ? 30 : range === "month" ? new Date().getDate() : 0;
+    if (!days) return null;
+    const now = Date.now();
+    const cur = list.filter((o) => o.status !== "Cancelled" && now - new Date(o.date).getTime() <= days * 864e5);
+    const prev = list.filter((o) => {
+      const t = now - new Date(o.date).getTime();
+      return o.status !== "Cancelled" && t > days * 864e5 && t <= days * 2 * 864e5;
+    });
+    const pct = (a: number, b: number) => (b === 0 ? (a > 0 ? 100 : 0) : Math.round(((a - b) / b) * 1000) / 10);
+    return {
+      revenue: pct(cur.reduce((x, o) => x + o.total, 0), prev.reduce((x, o) => x + o.total, 0)),
+      orders: pct(cur.length, prev.length),
+    };
+  }, [orders, range]);
 
   const topProducts = useMemo(
     () => [...soldByName.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5),
@@ -562,6 +592,16 @@ export default function AdminApp() {
                 type="text"
               />
             </div>
+            <select
+              value={range}
+              onChange={(e) => setRange(e.target.value as typeof range)}
+              className="hidden sm:block text-xs font-semibold bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer"
+            >
+              <option value="7d">{lang === "bn" ? "শেষ ৭ দিন" : "Last 7 Days"}</option>
+              <option value="month">{lang === "bn" ? "এই মাস" : "This Month"}</option>
+              <option value="30d">{lang === "bn" ? "শেষ ৩০ দিন" : "Last 30 Days"}</option>
+              <option value="all">{lang === "bn" ? "সব সময়" : "All Time"}</option>
+            </select>
             <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden text-xs font-bold">
               <button type="button" onClick={() => switchLang("en")} className={`px-2.5 py-2 ${lang === "en" ? "bg-brand-500 text-white" : "text-slate-600 hover:bg-slate-50"}`}>EN</button>
               <button type="button" onClick={() => switchLang("bn")} className={`px-2.5 py-2 ${lang === "bn" ? "bg-brand-500 text-white" : "text-slate-600 hover:bg-slate-50"}`}>বাংলা</button>
@@ -670,8 +710,8 @@ export default function AdminApp() {
           {view === "dashboard" && (
             <>
               <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {kpi(t("revenue"), taka(stats.revenue), lang === "bn" ? "বাতিল ছাড়া সব অর্ডার" : "All non-cancelled orders", "bg-gradient-to-r from-brand-500 to-amber-500")}
-                {kpi(t("ordersReceived"), String(stats.orders), `${stats.pending} ${t("pending")}`, "bg-blue-500")}
+                {kpi(t("revenue"), taka(stats.revenue), trend ? `${trend.revenue >= 0 ? "▲" : "▼"} ${Math.abs(trend.revenue)}% ${lang === "bn" ? "আগের সময়ের তুলনায়" : "vs previous period"}` : (lang === "bn" ? "বাতিল ছাড়া সব অর্ডার" : "All non-cancelled orders"), "bg-gradient-to-r from-brand-500 to-amber-500")}
+                {kpi(t("ordersReceived"), String(stats.orders), `${stats.pending} ${t("pending")}${trend ? ` • ${trend.orders >= 0 ? "▲" : "▼"} ${Math.abs(trend.orders)}%` : ""}`, "bg-blue-500")}
                 {kpi(t("regCustomers"), String(stats.customers), lang === "bn" ? "ডাটাবেসের অ্যাকাউন্ট" : "Accounts in database", "bg-emerald-500")}
                 {kpi(
                   lang === "bn" ? "সক্রিয় পণ্য (SKU)" : "Active SKUs",
@@ -689,7 +729,17 @@ export default function AdminApp() {
                         {lang === "bn" ? "প্রতিদিনের আয় আর অর্ডারের ধারা" : "Daily gross revenue and order frequency trajectory"}
                       </p>
                     </div>
-                    <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden text-xs font-bold">
+                    <select
+              value={range}
+              onChange={(e) => setRange(e.target.value as typeof range)}
+              className="hidden sm:block text-xs font-semibold bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer"
+            >
+              <option value="7d">{lang === "bn" ? "শেষ ৭ দিন" : "Last 7 Days"}</option>
+              <option value="month">{lang === "bn" ? "এই মাস" : "This Month"}</option>
+              <option value="30d">{lang === "bn" ? "শেষ ৩০ দিন" : "Last 30 Days"}</option>
+              <option value="all">{lang === "bn" ? "সব সময়" : "All Time"}</option>
+            </select>
+            <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden text-xs font-bold">
                       {(["revenue", "volume", "profit"] as const).map((tab) => (
                         <button
                           key={tab}
@@ -836,12 +886,12 @@ export default function AdminApp() {
                       onClick={() => setOrderFilter(f)}
                       className={`text-xs font-bold px-3 py-1.5 rounded-full ${orderFilter === f ? "bg-brand-500 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
                     >
-                      {f} ({f === "All" ? (orders ?? []).length : (orders ?? []).filter((o) => o.status === f).length})
+                      {f} ({f === "All" ? rangeOrders.length : rangeOrders.filter((o) => o.status === f).length})
                     </button>
                   ))}
                 </div>
                 {orderTable(
-                  (orders ?? []).filter((o) => orderFilter === "All" || o.status === orderFilter).slice(0, 5),
+                  rangeOrders.filter((o) => orderFilter === "All" || o.status === orderFilter).slice(0, 5),
                   false
                 )}
               </section>
