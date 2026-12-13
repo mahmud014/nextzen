@@ -92,6 +92,8 @@ export default function AdminApp() {
   const [lang, setLang] = useState<"en" | "bn">("en");
   const [logoutConfirm, setLogoutConfirm] = useState(false);
   const [pwForm, setPwForm] = useState({ current: "", next: "", confirm: "" });
+  const [chartTab, setChartTab] = useState<"revenue" | "volume" | "profit">("revenue");
+  const [orderFilter, setOrderFilter] = useState("All");
   const t = (k: string) => STR[k]?.[lang] ?? k;
   useEffect(() => {
     const saved = window.localStorage.getItem("nextzen-admin-lang");
@@ -651,77 +653,176 @@ export default function AdminApp() {
                 {kpi(t("revenue"), taka(stats.revenue), lang === "bn" ? "বাতিল ছাড়া সব অর্ডার" : "All non-cancelled orders", "bg-gradient-to-r from-brand-500 to-amber-500")}
                 {kpi(t("ordersReceived"), String(stats.orders), `${stats.pending} ${t("pending")}`, "bg-blue-500")}
                 {kpi(t("regCustomers"), String(stats.customers), lang === "bn" ? "ডাটাবেসের অ্যাকাউন্ট" : "Accounts in database", "bg-emerald-500")}
-                {kpi(t("pointsIssued"), stats.points.toLocaleString("en-IN"), lang === "bn" ? "গ্রাহকদের points ব্যালান্স" : "Customer points balance", "bg-purple-500")}
+                {kpi(
+                  lang === "bn" ? "সক্রিয় পণ্য (SKU)" : "Active SKUs",
+                  String(adminProducts.filter((x) => x.active).length || PRODUCTS.length),
+                  `${adminProducts.filter((x) => x.stock <= 12).length} ${lang === "bn" ? "টা low stock" : "low in stock"}`,
+                  "bg-purple-500"
+                )}
               </section>
               <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
-                  <h3 className="font-bold text-slate-900 pb-4">
-                    {lang === "bn" ? "শেষ ৭ দিনের আয়" : "Revenue — Last 7 Days"}
-                  </h3>
-                  <div className="flex items-end gap-3 h-36">
-                    {last7.map((d, i) => (
-                      <div key={i} className="flex-1 flex flex-col items-center gap-2">
-                        <span className="text-[11px] font-bold text-slate-700">{d.revenue ? taka(d.revenue) : ""}</span>
-                        <div
-                          className="w-full max-w-14 rounded-t-lg bg-gradient-to-t from-brand-600 to-orange-400"
-                          style={{ height: `${Math.max(4, (d.revenue / maxDay) * 95)}px` }}
-                        />
-                        <span className="text-[11px] text-slate-400">{d.label} • {d.count}</span>
-                      </div>
-                    ))}
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h3 className="font-bold text-slate-900">{lang === "bn" ? "বিক্রির চিত্র" : "Sales Overview"}</h3>
+                      <p className="text-xs text-slate-400 mt-0.5">
+                        {lang === "bn" ? "প্রতিদিনের আয় আর অর্ডারের ধারা" : "Daily gross revenue and order frequency trajectory"}
+                      </p>
+                    </div>
+                    <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden text-xs font-bold">
+                      {(["revenue", "volume", "profit"] as const).map((tab) => (
+                        <button
+                          key={tab}
+                          type="button"
+                          onClick={() => setChartTab(tab)}
+                          className={`px-3 py-1.5 capitalize ${chartTab === tab ? "bg-brand-500 text-white" : "text-slate-600 hover:bg-slate-50"}`}
+                        >
+                          {tab === "revenue" ? (lang === "bn" ? "আয়" : "Revenue") : tab === "volume" ? (lang === "bn" ? "অর্ডার" : "Volume") : (lang === "bn" ? "লাভ" : "Profit")}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-                <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
-                  <h3 className="font-bold text-slate-900 pb-3">
-                    {lang === "bn" ? "অপেক্ষমাণ অর্ডার" : "Pending Orders"} ({stats.pending})
-                  </h3>
-                  {(orders ?? []).filter((o) => o.status === "Processing").slice(0, 4).map((o) => (
-                    <button
-                      key={o.id}
-                      type="button"
-                      onClick={() => setView("orders")}
-                      className="w-full text-left py-2 border-b border-slate-50 last:border-0 hover:bg-slate-50 rounded-lg px-2 transition"
-                    >
-                      <div className="text-sm font-bold text-slate-900">#{o.id} — {taka(o.total)}</div>
-                      <div className="text-[11px] text-slate-400">{o.name} • {o.payment}</div>
-                    </button>
-                  ))}
-                  {stats.pending === 0 && (
-                    <p className="text-sm text-slate-400 py-4">
-                      {lang === "bn" ? "কোনো অপেক্ষমাণ অর্ডার নেই 🎉" : "No pending orders 🎉"}
+                  <div className="grid grid-cols-3 gap-3 my-4">
+                    <div className="bg-slate-50 rounded-lg p-3">
+                      <div className="text-[11px] text-slate-400">{lang === "bn" ? "গড় দৈনিক আয়" : "Avg. Daily Revenue"}</div>
+                      <div className="font-black text-slate-900">{taka(Math.round(last7.reduce((a, d) => a + d.revenue, 0) / 7))}</div>
+                    </div>
+                    <div className="bg-slate-50 rounded-lg p-3">
+                      <div className="text-[11px] text-slate-400">{lang === "bn" ? "সেরা দিন" : "Peak Day"}</div>
+                      <div className="font-black text-slate-900">{taka(Math.max(0, ...last7.map((d) => d.revenue)))}</div>
+                    </div>
+                    <div className="bg-slate-50 rounded-lg p-3">
+                      <div className="text-[11px] text-slate-400">{lang === "bn" ? "অর্ডার/গ্রাহক" : "Orders / Customer"}</div>
+                      <div className="font-black text-slate-900">
+                        {stats.customers ? (stats.orders / stats.customers).toFixed(2) : "0"}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-end gap-3 h-36">
+                    {last7.map((d, i) => {
+                      const val = chartTab === "revenue" ? d.revenue : chartTab === "volume" ? d.count : Math.round(d.revenue * 0.8);
+                      const max = Math.max(1, ...last7.map((x) => (chartTab === "revenue" ? x.revenue : chartTab === "volume" ? x.count : x.revenue * 0.8)));
+                      return (
+                        <div key={i} className="flex-1 flex flex-col items-center gap-2">
+                          <span className="text-[11px] font-bold text-slate-700">
+                            {val ? (chartTab === "volume" ? val : taka(val)) : ""}
+                          </span>
+                          <div
+                            className="w-full max-w-14 rounded-t-lg bg-gradient-to-t from-brand-600 to-orange-400"
+                            style={{ height: `${Math.max(4, (val / max) * 95)}px` }}
+                          />
+                          <span className="text-[11px] text-slate-400">{d.label}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {chartTab === "profit" && (
+                    <p className="text-[11px] text-slate-400 mt-2">
+                      {lang === "bn" ? "লাভ আনুমানিক — আয়ের ৮০% ধরে হিসাব" : "Profit is an estimate at 80% of revenue"}
                     </p>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => setView("orders")}
-                    className="mt-3 w-full bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold py-2.5 rounded-lg transition"
-                  >
-                    {lang === "bn" ? "সব অর্ডার দেখো" : "View all orders"}
-                  </button>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
+                    <div className="flex items-center justify-between pb-2">
+                      <h3 className="font-bold text-slate-900">{t("topSelling")}</h3>
+                      <button type="button" onClick={() => setView("products")} className="text-xs font-medium text-brand-600 hover:text-brand-700">
+                        {t("viewAll")}
+                      </button>
+                    </div>
+                    {topProducts.length === 0 ? (
+                      <p className="text-sm text-slate-400 py-3">{lang === "bn" ? "এখনো বিক্রি হয়নি" : "No sales yet"}</p>
+                    ) : (
+                      <ul className="divide-y divide-slate-50">
+                        {topProducts.slice(0, 4).map(([name, qty]) => {
+                          const prod = adminProducts.find((x) => x.name === name);
+                          return (
+                            <li key={name} className="py-2.5 flex items-center gap-3">
+                              <span className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center text-lg shrink-0">{prod?.emoji ?? "📦"}</span>
+                              <span className="flex-1 min-w-0">
+                                <span className="block text-sm font-semibold text-slate-800 line-clamp-1">{name}</span>
+                                <span className="block text-[11px] text-slate-400">
+                                  {prod ? `${taka(prod.price)} avg • ` : ""}{qty} {lang === "bn" ? "টা বিক্রি" : "sold"}
+                                </span>
+                              </span>
+                              <span className="font-bold text-slate-900 text-sm">{prod ? taka(prod.price * qty) : ""}</span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </div>
+
+                  <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
+                    <div className="flex items-center justify-between pb-2">
+                      <h3 className="font-bold text-slate-900">{lang === "bn" ? "Low Stock সতর্কতা" : "Low Stock Alert"}</h3>
+                      <button type="button" onClick={() => setView("inventory")} className="text-xs font-medium text-brand-600 hover:text-brand-700">
+                        {lang === "bn" ? "মজুদ দেখো" : "View inventory"}
+                      </button>
+                    </div>
+                    {adminProducts.filter((x) => x.stock <= 12).length === 0 ? (
+                      <p className="text-sm text-slate-400 py-3">{lang === "bn" ? "সব পণ্যে যথেষ্ট মজুদ আছে ✅" : "All products well stocked ✅"}</p>
+                    ) : (
+                      <ul className="divide-y divide-slate-50">
+                        {adminProducts.filter((x) => x.stock <= 12).slice(0, 4).map((x) => (
+                          <li key={x.slug} className="py-2.5 flex items-center justify-between text-sm">
+                            <span className="text-slate-700 line-clamp-1">{x.emoji} {x.name}</span>
+                            <span className={`font-bold shrink-0 ${x.stock === 0 ? "text-rose-600" : x.stock <= 5 ? "text-rose-500" : "text-amber-600"}`}>
+                              {x.stock === 0 ? (lang === "bn" ? "শেষ" : "Out of stock") : `${x.stock} ${lang === "bn" ? "টা বাকি" : "left"}`}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
                 </div>
               </section>
               <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
-                <div className="flex items-center justify-between pb-3">
-                  <h3 className="font-bold text-slate-900">{t("recentOrders")}</h3>
-                  <button type="button" onClick={() => setView("orders")} className="text-xs font-medium text-brand-600 hover:text-brand-700">
-                    {t("viewAll")}
-                  </button>
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
+                  <div>
+                    <h3 className="font-bold text-slate-900">{t("recentOrders")}</h3>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      {lang === "bn" ? "সারা বাংলাদেশ থেকে আসা অর্ডার" : "Real-time incoming customer transactions across Bangladesh"}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const rows = [["Order ID", "Customer", "Phone", "Status", "Date", "Payment", "Total"],
+                          ...(orders ?? []).map((o) => [o.id, o.name, o.phone, o.status, o.date, o.payment, String(o.total)])];
+                        const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+                        const a = document.createElement("a");
+                        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+                        a.download = "nextzen-orders.csv";
+                        a.click();
+                        URL.revokeObjectURL(a.href);
+                      }}
+                      className="text-xs font-semibold border border-slate-200 rounded-lg px-3 py-1.5 hover:bg-slate-50"
+                    >
+                      Export CSV
+                    </button>
+                    <button type="button" onClick={() => setView("orders")} className="text-xs font-medium text-brand-600 hover:text-brand-700">
+                      {t("viewAll")}
+                    </button>
+                  </div>
                 </div>
-                {orderTable((orders ?? []).slice(0, 5), false)}
-              </section>
-              <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
-                <h3 className="font-bold text-slate-900 pb-3">{t("topSelling")}</h3>
-                {topProducts.length === 0 ? (
-                  <p className="text-sm text-slate-400 py-4">No sales yet — orders will appear here.</p>
-                ) : (
-                  <ul className="divide-y divide-slate-100">
-                    {topProducts.map(([name, qty]) => (
-                      <li key={name} className="py-2.5 flex items-center justify-between text-sm">
-                        <span className="text-slate-700 line-clamp-1">{name}</span>
-                        <span className="font-bold text-slate-900">{qty} sold</span>
-                      </li>
-                    ))}
-                  </ul>
+                <div className="flex flex-wrap gap-2 pb-3">
+                  {["All", "Processing", "Shipped", "Delivered", "Cancelled"].map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setOrderFilter(f)}
+                      className={`text-xs font-bold px-3 py-1.5 rounded-full ${orderFilter === f ? "bg-brand-500 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
+                    >
+                      {f} ({f === "All" ? (orders ?? []).length : (orders ?? []).filter((o) => o.status === f).length})
+                    </button>
+                  ))}
+                </div>
+                {orderTable(
+                  (orders ?? []).filter((o) => orderFilter === "All" || o.status === orderFilter).slice(0, 5),
+                  false
                 )}
               </section>
             </>
