@@ -299,6 +299,21 @@ export default function AdminApp() {
   );
 
   const q = query.trim().toLowerCase();
+
+  const searchResults = useMemo(() => {
+    if (q.length < 2) return { products: [] as AdminProduct[], orders: [] as NonNullable<typeof orders>, customers: [] as NonNullable<typeof customers> };
+    return {
+      products: adminProducts
+        .filter((x) => x.name.toLowerCase().includes(q) || x.sku.toLowerCase().includes(q) || x.brand.toLowerCase().includes(q))
+        .slice(0, 5),
+      orders: (orders ?? [])
+        .filter((o) => o.id.toLowerCase().includes(q) || o.name.toLowerCase().includes(q) || o.phone.includes(q))
+        .slice(0, 5),
+      customers: (customers ?? [])
+        .filter((c) => c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q) || (c.phone ?? "").includes(q))
+        .slice(0, 5),
+    };
+  }, [q, adminProducts, orders, customers]);
   const shownOrders = (orders ?? []).filter(
     (o) =>
       !q ||
@@ -591,6 +606,60 @@ export default function AdminApp() {
                 placeholder={t("searchPh")}
                 type="text"
               />
+            
+              {q.length >= 2 && (
+                <div className="absolute right-0 mt-2 w-[340px] max-w-[90vw] bg-white rounded-xl shadow-2xl border border-slate-100 z-50 overflow-hidden text-left max-h-[70vh] overflow-y-auto">
+                  {searchResults.products.length > 0 && (
+                    <div className="py-2">
+                      <p className="px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">{t("products")}</p>
+                      {searchResults.products.map((x) => (
+                        <button key={x.slug} type="button" onClick={() => setView("products")} className="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-50 text-left">
+                          <span className="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center shrink-0">{x.emoji}</span>
+                          <span className="min-w-0">
+                            <span className="block text-sm font-semibold text-slate-800 truncate">{x.name}</span>
+                            <span className="block text-[11px] text-slate-400">{x.sku} • {taka(x.price)} • stock {x.stock}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {searchResults.orders.length > 0 && (
+                    <div className="py-2 border-t border-slate-50">
+                      <p className="px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">{t("orders")}</p>
+                      {searchResults.orders.map((o) => (
+                        <button key={o.id} type="button" onClick={() => setView("orders")} className="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-50 text-left">
+                          <span className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">🧾</span>
+                          <span className="min-w-0">
+                            <span className="block text-sm font-semibold text-slate-800 truncate">{o.id} • {o.name}</span>
+                            <span className="block text-[11px] text-slate-400">{o.status} • {taka(o.total)}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {searchResults.customers.length > 0 && (
+                    <div className="py-2 border-t border-slate-50">
+                      <p className="px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">{t("customers")}</p>
+                      {searchResults.customers.map((c) => (
+                        <button key={c.email} type="button" onClick={() => setView("customers")} className="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-50 text-left">
+                          <span className="w-8 h-8 rounded-full bg-gradient-to-tr from-brand-600 to-orange-400 text-white flex items-center justify-center text-xs font-bold shrink-0">
+                            {c.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-sm font-semibold text-slate-800 truncate">{c.name}</span>
+                            <span className="block text-[11px] text-slate-400 truncate">{c.email}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {searchResults.products.length === 0 && searchResults.orders.length === 0 && searchResults.customers.length === 0 && (
+                    <p className="px-4 py-5 text-sm text-slate-400 text-center">
+                      {lang === "bn" ? `“${query}” দিয়ে কিছু পাওয়া যায়নি` : `No results for “${query}”`}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
             <select
               value={range}
