@@ -14,7 +14,7 @@ export async function GET() {
     await connectDB();
     const [orders, customers] = await Promise.all([
       Order.find({}).sort({ createdAt: -1 }).limit(200),
-      User.find({}, "name email phone points role createdAt")
+      User.find({}, "name email phone points role createdAt profile")
         .sort({ createdAt: -1 })
         .limit(200),
     ]);
@@ -48,6 +48,8 @@ export async function GET() {
           points: x.points ?? 0,
           role: x.role,
           createdAt: x.createdAt?.toISOString() ?? "",
+          address: x.profile?.address ?? "",
+          city: x.profile?.city ?? "",
         };
       }),
     });

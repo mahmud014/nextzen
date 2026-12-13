@@ -16,6 +16,8 @@ interface Customer {
   points: number;
   role: string;
   createdAt: string;
+  address?: string;
+  city?: string;
 }
 
 interface AdminProduct {
@@ -83,6 +85,7 @@ export default function AdminApp() {
   const [error, setError] = useState("");
   const [notifOpen, setNotifOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [selectedCustomer, setSelectedCustomer] = useState<string>("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [adminProducts, setAdminProducts] = useState<AdminProduct[]>([]);
   const [coupons, setCoupons] = useState<AdminCoupon[]>([]);
@@ -1048,50 +1051,172 @@ export default function AdminApp() {
             </section>
           )}
 
-          {view === "customers" && (
-            <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
-              <h3 className="font-bold text-slate-900 pb-3">Registered Customers ({shownCustomers.length})</h3>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-left text-xs uppercase tracking-wider text-slate-400 border-b border-slate-100">
-                      <th className="py-3 pr-3">Customer</th>
-                      <th className="py-3 pr-3">Phone</th>
-                      <th className="py-3 pr-3">Orders</th>
-                      <th className="py-3 pr-3">TechPoints</th>
-                      <th className="py-3">Joined</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {shownCustomers.map((c) => (
-                      <tr key={c.email} className="hover:bg-slate-50/60">
-                        <td className="py-3 pr-3">
-                          <div className="font-semibold text-slate-800">{c.name}</div>
-                          <div className="text-[11px] text-slate-400">{c.email}</div>
-                        </td>
-                        <td className="py-3 pr-3 text-slate-600">{c.phone || "—"}</td>
-                        <td className="py-3 pr-3 text-slate-600">
-                          {(orders ?? []).filter((o) => o.email === c.email).length}
-                        </td>
-                        <td className="py-3 pr-3 font-bold text-slate-900">{c.points.toLocaleString("en-IN")}</td>
-                        <td className="py-3 text-slate-600">
-                          {c.createdAt
-                            ? new Date(c.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
-                            : "—"}
-                        </td>
-                      </tr>
+          {view === "customers" && (() => {
+            const enriched = shownCustomers.map((c) => {
+              const mine = (orders ?? []).filter((o) => o.email === c.email);
+              const spent = mine.filter((o) => o.status !== "Cancelled").reduce((a, o) => a + o.total, 0);
+              return { ...c, mine, spent, lastOrder: mine[0]?.date ?? "" };
+            }).sort((a, b) => b.spent - a.spent);
+            const active = enriched.find((c) => c.email === selectedCustomer) ?? enriched[0];
+            const totalSpent = enriched.reduce((a, c) => a + c.spent, 0);
+            const buyers = enriched.filter((c) => c.mine.length > 0).length;
+            const repeat = enriched.filter((c) => c.mine.length > 1).length;
+            const tierOf = (pts: number) => (pts >= 3000 ? "Platinum Elite" : pts >= 1000 ? "VIP Gold" : "Silver Member");
+            return (
+            <section className="space-y-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {kpi(lang === "bn" ? "মোট গ্রাহক" : "Total Customers", String(enriched.length), lang === "bn" ? "রেজিস্টার্ড অ্যাকাউন্ট" : "registered accounts", "bg-blue-500")}
+                {kpi(lang === "bn" ? "ক্রেতা" : "Buyers", String(buyers), lang === "bn" ? "অন্তত ১টা অর্ডার করেছে" : "placed at least 1 order", "bg-emerald-500")}
+                {kpi(lang === "bn" ? "Repeat ক্রেতা" : "Repeat Buyers", String(repeat), lang === "bn" ? "১ বারের বেশি অর্ডার" : "ordered more than once", "bg-violet-500")}
+                {kpi(lang === "bn" ? "গ্রাহকদের মোট কেনাকাটা" : "Customer Lifetime Value", taka(totalSpent), lang === "bn" ? "সব গ্রাহক মিলিয়ে" : "across all customers", "bg-gradient-to-r from-brand-500 to-amber-500")}
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 items-start">
+                <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
+                  <h3 className="font-bold text-slate-900 px-5 pt-4 pb-2">
+                    {lang === "bn" ? "গ্রাহক" : "Customers"} ({enriched.length})
+                  </h3>
+                  <div className="divide-y divide-slate-50 max-h-[640px] overflow-y-auto">
+                    {enriched.map((c) => (
+                      <button
+                        key={c.email}
+                        type="button"
+                        onClick={() => setSelectedCustomer(c.email)}
+                        className={`w-full flex items-center gap-3 px-5 py-3.5 text-left transition ${active?.email === c.email ? "bg-orange-50" : "hover:bg-slate-50"}`}
+                      >
+                        <span className="w-11 h-11 rounded-full bg-gradient-to-tr from-brand-600 to-orange-400 text-white flex items-center justify-center font-bold shrink-0">
+                          {c.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold text-slate-800 truncate">{c.name}</span>
+                          <span className="block text-[11px] text-slate-400 truncate">{c.email}</span>
+                          <span className="block text-[11px] text-slate-400">
+                            {c.mine.length} {lang === "bn" ? "অর্ডার" : "orders"} • {taka(c.spent)}
+                          </span>
+                        </span>
+                        <span className={`text-[10px] font-bold px-2 py-1 rounded-full shrink-0 ${c.points >= 1000 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}`}>
+                          {tierOf(c.points)}
+                        </span>
+                      </button>
                     ))}
-                    {shownCustomers.length === 0 && (
-                      <tr>
-                        <td colSpan={5} className="py-10 text-center text-sm text-slate-400">No customers yet.</td>
-                      </tr>
+                    {enriched.length === 0 && (
+                      <p className="px-5 py-10 text-center text-sm text-slate-400">
+                        {lang === "bn" ? "কোনো গ্রাহক পাওয়া যায়নি" : "No customers found"}
+                      </p>
                     )}
-                  </tbody>
-                </table>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-3 space-y-4">
+                  {active ? (
+                    <>
+                      <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
+                        <div className="flex flex-wrap items-center gap-4">
+                          <span className="w-16 h-16 rounded-full bg-gradient-to-tr from-brand-600 to-orange-400 text-white flex items-center justify-center text-xl font-black shrink-0">
+                            {active.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <h3 className="text-lg font-black text-slate-900">{active.name}</h3>
+                            <p className="text-xs text-slate-400">{active.email}</p>
+                            <div className="flex flex-wrap gap-1.5 mt-2">
+                              <span className="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-1 rounded-full">{tierOf(active.points)}</span>
+                              <span className="text-[10px] font-bold bg-blue-50 text-blue-700 px-2 py-1 rounded-full">
+                                {active.points.toLocaleString("en-IN")} TechPoints
+                              </span>
+                              {active.mine.length > 1 && (
+                                <span className="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-1 rounded-full">Repeat buyer</span>
+                              )}
+                              {active.mine.length === 0 && (
+                                <span className="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-1 rounded-full">
+                                  {lang === "bn" ? "এখনো অর্ডার করেনি" : "No orders yet"}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex gap-2">
+                            {active.phone && (
+                              <a href={`tel:${active.phone}`} className="text-xs font-bold border border-slate-200 rounded-lg px-3 py-2 hover:bg-slate-50">📞 {lang === "bn" ? "কল" : "Call"}</a>
+                            )}
+                            <a href={`mailto:${active.email}`} className="text-xs font-bold border border-slate-200 rounded-lg px-3 py-2 hover:bg-slate-50">✉️ Email</a>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
+                          {[
+                            [lang === "bn" ? "মোট অর্ডার" : "Total Orders", String(active.mine.length)],
+                            [lang === "bn" ? "মোট কেনাকাটা" : "Lifetime Spend", taka(active.spent)],
+                            [lang === "bn" ? "গড় অর্ডার" : "Avg. Order", active.mine.length ? taka(Math.round(active.spent / active.mine.length)) : "—"],
+                            [lang === "bn" ? "TechPoints" : "TechPoints", active.points.toLocaleString("en-IN")],
+                          ].map(([label, value]) => (
+                            <div key={label} className="bg-slate-50 rounded-xl p-3 text-center">
+                              <div className="font-black text-slate-900">{value}</div>
+                              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">{label}</div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
+                        <h4 className="font-bold text-slate-900 pb-3">{lang === "bn" ? "যোগাযোগের তথ্য" : "Contact Information"}</h4>
+                        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
+                          {[
+                            ["📧 Email", active.email],
+                            ["📱 Phone", active.phone || "—"],
+                            ["📍 Address", active.address ? `${active.address}${active.city ? `, ${active.city}` : ""}` : (active.city || "—")],
+                            ["🗓️ " + (lang === "bn" ? "যোগ দিয়েছে" : "Joined"), active.createdAt ? new Date(active.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"],
+                            ["🛒 " + (lang === "bn" ? "শেষ অর্ডার" : "Last Order"), active.lastOrder ? new Date(active.lastOrder).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"],
+                            ["🏆 Tier", tierOf(active.points)],
+                          ].map(([label, value]) => (
+                            <div key={label} className="flex justify-between gap-4 border-b border-slate-50 pb-2">
+                              <dt className="text-slate-400 font-medium shrink-0">{label}</dt>
+                              <dd className="font-semibold text-slate-800 text-right break-all">{value}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
+
+                      <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
+                        <h4 className="font-bold text-slate-900 pb-1">{lang === "bn" ? "অর্ডারের ইতিহাস" : "Order History"}</h4>
+                        {active.mine.length === 0 ? (
+                          <p className="text-sm text-slate-400 py-4">{lang === "bn" ? "এই গ্রাহক এখনো কোনো অর্ডার করেনি।" : "This customer has not ordered yet."}</p>
+                        ) : (
+                          <div className="divide-y divide-slate-50">
+                            {active.mine.map((o) => (
+                              <div key={o.id} className="py-3 flex flex-wrap items-center gap-3">
+                                <span className="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">🧾</span>
+                                <div className="min-w-0 flex-1">
+                                  <div className="text-sm font-bold text-slate-800">{o.id}</div>
+                                  <div className="text-[11px] text-slate-400">
+                                    {new Date(o.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} • {o.items.reduce((a, i) => a + i.qty, 0)} items • {o.payment}
+                                    {o.coupon ? ` • 🎟️ ${o.coupon}` : ""}
+                                  </div>
+                                  <div className="text-[11px] text-slate-400 truncate">
+                                    {o.items.map((i) => `${i.name} ×${i.qty}`).join(", ")}
+                                  </div>
+                                </div>
+                                <div className="text-right shrink-0">
+                                  <div className="font-black text-slate-900">{taka(o.total)}</div>
+                                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                    o.status === "Delivered" ? "bg-emerald-100 text-emerald-800" :
+                                    o.status === "Cancelled" ? "bg-rose-100 text-rose-800" :
+                                    o.status === "Shipped" ? "bg-blue-100 text-blue-800" :
+                                    "bg-amber-100 text-amber-800"}`}>{o.status}</span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-10 text-center text-sm text-slate-400">
+                      {lang === "bn" ? "বাম থেকে একজন গ্রাহক বেছে নাও" : "Select a customer"}
+                    </div>
+                  )}
+                </div>
               </div>
             </section>
-          )}
-
+            );
+          })()}
           {view === "products" && (
             <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
