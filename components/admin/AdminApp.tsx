@@ -42,6 +42,7 @@ export default function AdminApp() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [query, setQuery] = useState("");
   const [error, setError] = useState("");
+  const [notifOpen, setNotifOpen] = useState(false);
   const session = typeof window !== "undefined" ? getSession() : null;
 
   useEffect(() => {
@@ -340,10 +341,11 @@ export default function AdminApp() {
             <Link href="/" target="_blank" className="hidden lg:flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 border border-slate-200 rounded-lg hover:bg-slate-50 transition">
               <span>Live Store</span>
             </Link>
+            <div className="relative">
             <button
               type="button"
-              title="Pending orders"
-              onClick={() => setView("orders")}
+              title="Notifications"
+              onClick={() => setNotifOpen((v) => !v)}
               className="relative p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -355,6 +357,59 @@ export default function AdminApp() {
                 </span>
               )}
             </button>
+            {notifOpen && (
+              <div className="absolute right-0 top-full mt-2 w-80 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden">
+                <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                  <span className="text-sm font-bold text-slate-900">Notifications</span>
+                  {stats.pending > 0 && (
+                    <span className="text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
+                      {stats.pending} pending order{stats.pending > 1 ? "s" : ""}
+                    </span>
+                  )}
+                </div>
+                <div className="max-h-80 overflow-y-auto divide-y divide-slate-50">
+                  {(orders ?? []).slice(0, 5).map((o) => (
+                    <button
+                      key={o.id}
+                      type="button"
+                      onClick={() => { setView("orders"); setNotifOpen(false); }}
+                      className="w-full text-left px-4 py-3 hover:bg-slate-50 transition"
+                    >
+                      <div className="text-xs font-bold text-slate-900">
+                        🛒 New order #{o.id} — {taka(o.total)}
+                      </div>
+                      <div className="text-[11px] text-slate-400 mt-0.5">
+                        {o.name} • {o.payment} • {o.status}
+                      </div>
+                    </button>
+                  ))}
+                  {customers.slice(0, 3).map((c) => (
+                    <button
+                      key={c.email}
+                      type="button"
+                      onClick={() => { setView("customers"); setNotifOpen(false); }}
+                      className="w-full text-left px-4 py-3 hover:bg-slate-50 transition"
+                    >
+                      <div className="text-xs font-bold text-slate-900">
+                        👤 New customer: {c.name}
+                      </div>
+                      <div className="text-[11px] text-slate-400 mt-0.5">{c.email}</div>
+                    </button>
+                  ))}
+                  {(orders ?? []).length === 0 && customers.length === 0 && (
+                    <p className="px-4 py-6 text-center text-xs text-slate-400">No notifications yet.</p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setView("orders"); setNotifOpen(false); }}
+                  className="w-full px-4 py-2.5 text-xs font-semibold text-brand-600 hover:bg-orange-50 border-t border-slate-100 transition"
+                >
+                  View all orders
+                </button>
+              </div>
+            )}
+            </div>
             <button
               type="button"
               onClick={() => setView("products")}
