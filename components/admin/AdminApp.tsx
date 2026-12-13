@@ -161,6 +161,26 @@ export default function AdminApp() {
     flashNotice("Product deleted");
   };
 
+  const adjustStock = async (prod: AdminProduct, delta: number) => {
+    const stock = Math.max(0, prod.stock + delta);
+    setAdminProducts((prev) => prev.map((x) => (x.slug === prod.slug ? { ...x, stock } : x)));
+    await fetch("/api/admin/products", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug: prod.slug, stock }),
+    });
+  };
+
+  const setStock = async (prod: AdminProduct, stock: number) => {
+    setAdminProducts((prev) => prev.map((x) => (x.slug === prod.slug ? { ...x, stock } : x)));
+    await fetch("/api/admin/products", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug: prod.slug, stock }),
+    });
+    flashNotice(lang === "bn" ? "মজুদ আপডেট হয়েছে" : "Stock updated");
+  };
+
   const toggleProduct = async (prod: AdminProduct) => {
     const next = { ...prod, active: !prod.active };
     setAdminProducts((prev) => prev.map((x) => (x.slug === prod.slug ? next : x)));
@@ -880,11 +900,11 @@ export default function AdminApp() {
             </section>
           )}
 
-          {(view === "products" || view === "inventory") && (
+          {view === "products" && (
             <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
                 <h3 className="font-bold text-slate-900">
-                  {view === "products" ? `Products (${adminProducts.length})` : `Inventory (${adminProducts.length})`}
+                  {`${t("products")} (${adminProducts.length})`}
                 </h3>
                 <button
                   type="button"
@@ -1025,6 +1045,96 @@ export default function AdminApp() {
               </div>
             </section>
           )}
+          {view === "inventory" && (
+            <section className="space-y-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {kpi(lang === "bn" ? "মোট মজুদ" : "Total Stock",
+                  String(adminProducts.reduce((a, x) => a + x.stock, 0)),
+                  lang === "bn" ? "সব পণ্যের unit" : "units across all products", "bg-blue-500")}
+                {kpi(lang === "bn" ? "মজুদের মূল্য" : "Stock Value",
+                  taka(adminProducts.reduce((a, x) => a + x.stock * x.price, 0)),
+                  lang === "bn" ? "বিক্রয়মূল্যে" : "at selling price", "bg-gradient-to-r from-brand-500 to-amber-500")}
+                {kpi(lang === "bn" ? "Low Stock" : "Low Stock",
+                  String(adminProducts.filter((x) => x.stock > 0 && x.stock <= 12).length),
+                  lang === "bn" ? "১২ বা তার কম বাকি" : "12 or fewer left", "bg-amber-500")}
+                {kpi(lang === "bn" ? "মজুদ শেষ" : "Out of Stock",
+                  String(adminProducts.filter((x) => x.stock === 0).length),
+                  lang === "bn" ? "এখনই restock দরকার" : "needs restock now", "bg-rose-500")}
+              </div>
+
+              <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
+                <h3 className="font-bold text-slate-900 pb-1">{t("inventory")}</h3>
+                <p className="text-xs text-slate-400 pb-4">
+                  {lang === "bn"
+                    ? "এখানে শুধু মজুদ (stock) সামলানো হয় — + / − দিয়ে বাড়াও-কমাও, বা সরাসরি সংখ্যা বসাও। পণ্যের নাম/দাম বদলাতে Products-এ যাও।"
+                    : "Stock only here — use + / − or type a number. Name/price changes live in Products."}
+                </p>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="text-left text-xs uppercase tracking-wider text-slate-400 border-b border-slate-100">
+                        <th className="py-3 pr-3">Product</th>
+                        <th className="py-3 pr-3">SKU</th>
+                        <th className="py-3 pr-3">{lang === "bn" ? "অবস্থা" : "Status"}</th>
+                        <th className="py-3 pr-3">{lang === "bn" ? "বিক্রি" : "Sold"}</th>
+                        <th className="py-3">{lang === "bn" ? "মজুদ" : "Stock"}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {[...adminProducts]
+                        .filter((x) => !q || x.name.toLowerCase().includes(q) || x.sku.toLowerCase().includes(q))
+                        .sort((a, b) => a.stock - b.stock)
+                        .map((x) => (
+                        <tr key={x.slug} className="hover:bg-slate-50/60">
+                          <td className="py-3 pr-3">
+                            <span className="flex items-center gap-3">
+                              <span className="w-10 h-10 rounded-lg bg-orange-50 flex items-center justify-center text-xl shrink-0">{x.emoji}</span>
+                              <span>
+                                <span className="block font-semibold text-slate-800 line-clamp-1">{x.name}</span>
+                                <span className="block text-[11px] text-slate-400">{x.brand} • {taka(x.price)}</span>
+                              </span>
+                            </span>
+                          </td>
+                          <td className="py-3 pr-3 text-slate-600">{x.sku || "—"}</td>
+                          <td className="py-3 pr-3">
+                            <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
+                              x.stock === 0 ? "bg-rose-100 text-rose-800" :
+                              x.stock <= 5 ? "bg-rose-50 text-rose-600" :
+                              x.stock <= 12 ? "bg-amber-100 text-amber-800" :
+                              "bg-emerald-100 text-emerald-800"}`}>
+                              {x.stock === 0 ? (lang === "bn" ? "শেষ" : "Out of stock") :
+                               x.stock <= 12 ? (lang === "bn" ? "কম আছে" : "Low stock") :
+                               (lang === "bn" ? "যথেষ্ট আছে" : "In stock")}
+                            </span>
+                          </td>
+                          <td className="py-3 pr-3 font-bold text-slate-900">{soldByName.get(x.name) ?? 0}</td>
+                          <td className="py-3">
+                            <div className="flex items-center gap-1.5">
+                              <button type="button" onClick={() => adjustStock(x, -1)} className="w-8 h-8 rounded-lg border border-slate-200 font-bold hover:bg-slate-50">−</button>
+                              <input
+                                type="number"
+                                min="0"
+                                value={x.stock}
+                                onChange={(e) => setAdminProducts((prev) => prev.map((y) => (y.slug === x.slug ? { ...y, stock: Number(e.target.value) } : y)))}
+                                onBlur={(e) => setStock(x, Math.max(0, Number(e.target.value)))}
+                                className={`w-16 text-center text-sm font-bold border rounded-lg py-1.5 ${x.stock <= 5 ? "border-rose-300 text-rose-600" : "border-slate-200"}`}
+                              />
+                              <button type="button" onClick={() => adjustStock(x, 1)} className="w-8 h-8 rounded-lg border border-slate-200 font-bold hover:bg-slate-50">+</button>
+                              <button type="button" onClick={() => adjustStock(x, 10)} className="text-[11px] font-bold border border-orange-200 text-brand-600 rounded-lg px-2 py-2 hover:bg-orange-50">+10</button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                      {adminProducts.length === 0 && (
+                        <tr><td colSpan={5} className="py-10 text-center text-sm text-slate-400">Loading inventory…</td></tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          )}
+
           {view === "analytics" && (
             <>
               <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
