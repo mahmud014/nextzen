@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { PRODUCTS, PRODUCT_SKU } from "@/lib/products";
 import { LOGO_HEADER } from "@/lib/logo-data";
 import { getSession, logout } from "@/lib/auth";
+import ThemeToggle from "@/components/ThemeToggle";
 import type { Order } from "@/lib/orders";
 
 interface Customer {
@@ -684,6 +685,7 @@ export default function AdminApp() {
               <option value="30d">{lang === "bn" ? "শেষ ৩০ দিন" : "Last 30 Days"}</option>
               <option value="all">{lang === "bn" ? "সব সময়" : "All Time"}</option>
             </select>
+            <ThemeToggle />
             <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden text-xs font-bold">
               <button type="button" onClick={() => switchLang("en")} className={`px-2.5 py-2 ${lang === "en" ? "bg-brand-500 text-white" : "text-slate-600 hover:bg-slate-50"}`}>EN</button>
               <button type="button" onClick={() => switchLang("bn")} className={`px-2.5 py-2 ${lang === "bn" ? "bg-brand-500 text-white" : "text-slate-600 hover:bg-slate-50"}`}>বাংলা</button>
