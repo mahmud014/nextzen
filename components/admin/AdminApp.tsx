@@ -608,6 +608,8 @@ export default function AdminApp() {
               />
             
               {q.length >= 2 && (
+                <>
+                <button type="button" aria-label="Close" onClick={() => setQuery("")} className="fixed inset-0 z-40 cursor-default" />
                 <div className="absolute right-0 mt-2 w-[340px] max-w-[90vw] bg-white rounded-xl shadow-2xl border border-slate-100 z-50 overflow-hidden text-left max-h-[70vh] overflow-y-auto">
                   {searchResults.products.length > 0 && (
                     <div className="py-2">
@@ -659,6 +661,7 @@ export default function AdminApp() {
                     </p>
                   )}
                 </div>
+                </>
               )}
             </div>
             <select
@@ -695,6 +698,8 @@ export default function AdminApp() {
               )}
             </button>
             {notifOpen && (
+              <>
+              <button type="button" aria-label="Close" onClick={() => setNotifOpen(false)} className="fixed inset-0 z-40 cursor-default" />
               <div className="absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] max-w-80 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden">
                 <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                   <span className="text-sm font-bold text-slate-900">{t("notifications")}</span>
@@ -745,6 +750,7 @@ export default function AdminApp() {
                   View all orders
                 </button>
               </div>
+              </>
             )}
             </div>
             <button
