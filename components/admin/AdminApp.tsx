@@ -44,6 +44,7 @@ export default function AdminApp() {
   const [query, setQuery] = useState("");
   const [error, setError] = useState("");
   const [notifOpen, setNotifOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const session = typeof window !== "undefined" ? getSession() : null;
 
   useEffect(() => {
@@ -213,7 +214,19 @@ export default function AdminApp() {
 
   return (
     <div className="flex h-screen overflow-hidden font-sans text-slate-800 antialiased">
-      <aside className="w-64 bg-sidebar-bg flex flex-col shrink-0 border-r border-slate-800 text-slate-300 select-none z-30">
+      {sidebarOpen && (
+        <button
+          type="button"
+          aria-label="Close menu"
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 bg-slate-900/60 z-30 lg:hidden"
+        />
+      )}
+      <aside
+        className={`fixed inset-y-0 left-0 w-64 bg-sidebar-bg flex flex-col shrink-0 border-r border-slate-800 text-slate-300 select-none z-40 transition-transform duration-300 lg:static lg:translate-x-0 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
         <div className="h-16 flex items-center px-4 gap-3 border-b border-sidebar-border bg-slate-900/60">
           <Link href="/" className="bg-white rounded-lg px-2.5 py-1.5 flex items-center shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -227,7 +240,7 @@ export default function AdminApp() {
             <button
               key={item.id}
               type="button"
-              onClick={() => setView(item.id)}
+              onClick={() => { setView(item.id); setSidebarOpen(false); }}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm group transition-colors ${
                 view === item.id
                   ? "bg-brand-500 text-white font-medium shadow-md shadow-brand-500/20"
@@ -252,7 +265,7 @@ export default function AdminApp() {
           <div className="px-3 pt-4 pb-2 text-[10px] font-semibold text-slate-300 uppercase tracking-wider">Reports &amp; Config</div>
           <button
             type="button"
-            onClick={() => setView("analytics")}
+            onClick={() => { setView("analytics"); setSidebarOpen(false); }}
             className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm group transition-colors ${
               view === "analytics"
                 ? "bg-brand-500 text-white font-medium shadow-md shadow-brand-500/20"
@@ -306,18 +319,30 @@ export default function AdminApp() {
       </aside>
 
       <div className="flex-1 flex flex-col h-full overflow-hidden">
-        <header className="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0 z-20">
-          <div>
+        <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 z-20">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              aria-label="Open menu"
+              onClick={() => setSidebarOpen(true)}
+              className="p-2 -ml-1 text-slate-600 hover:bg-slate-100 rounded-lg lg:hidden shrink-0"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" strokeWidth="2" />
+              </svg>
+            </button>
+            <div className="min-w-0">
             <h1 className="text-xl font-bold text-slate-900 capitalize">{view}</h1>
-            <div className="flex items-center gap-2 mt-0.5">
+            <div className="hidden sm:flex items-center gap-2 mt-0.5">
               <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 ring-4 ring-emerald-100" />
               <span className="text-xs font-medium text-slate-500">
                 Live Store: <span className="text-slate-700 font-semibold">nextzen-omega.vercel.app</span> (Operational)
               </span>
             </div>
+            </div>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="relative w-64 md:w-80">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="relative hidden md:block md:w-64 lg:w-80">
               <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
@@ -351,7 +376,7 @@ export default function AdminApp() {
               )}
             </button>
             {notifOpen && (
-              <div className="absolute right-0 top-full mt-2 w-80 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden">
+              <div className="absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] max-w-80 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden">
                 <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                   <span className="text-sm font-bold text-slate-900">Notifications</span>
                   {stats.pending > 0 && (
@@ -411,12 +436,12 @@ export default function AdminApp() {
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path d="M12 4v16m8-8H4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
               </svg>
-              <span>Add Product</span>
+              <span className="hidden sm:inline">Add Product</span>
             </button>
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto px-6 py-6 space-y-6 bg-slate-50/60">
+        <main className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5 sm:space-y-6 bg-slate-50/60">
           {error && (
             <div className="bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-xl px-4 py-3">
               Data load failed: {error}
