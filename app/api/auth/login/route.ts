@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db";
-import { User } from "@/lib/models";
+import { User, Setting } from "@/lib/models";
 import { signToken, SESSION_COOKIE, cookieOptions } from "@/lib/jwt";
 
 const ADMIN_EMAIL = "admin@nextzen.com.bd";
@@ -18,8 +18,27 @@ export async function POST(req: Request) {
         { status: 401 }
       );
 
-    // Preset store admin (until a real admin account is created in DB)
-    if (ADMIN_PASSWORD && id === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+    // Store admin: DB-set password (changed from admin panel) wins,
+    // otherwise the ADMIN_PASSWORD env value.
+    let adminOk = false;
+    if (id === ADMIN_EMAIL) {
+      try {
+        await connectDB();
+        const row = await Setting.findOne({ key: "adminPasswordHash" });
+        const hash = row?.toObject().value;
+        if (hash) adminOk = await bcrypt.compare(String(password ?? ""), String(hash));
+      } catch {}
+      if (!adminOk && ADMIN_PASSWORD && password === ADMIN_PASSWORD) {
+        // env password only works until a DB password is set
+        try {
+          const row = await Setting.findOne({ key: "adminPasswordHash" });
+          adminOk = !row?.toObject().value;
+        } catch {
+          adminOk = true;
+        }
+      }
+    }
+    if (adminOk) {
       const session = { name: "Store Admin", email: ADMIN_EMAIL, role: "admin" as const };
       const token = await signToken(session);
       const res = NextResponse.json({ session, points: 0 });

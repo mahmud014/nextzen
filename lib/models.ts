@@ -32,6 +32,7 @@ const orderSchema = new Schema(
     items: [orderItemSchema],
     subtotal: Number,
     discount: { type: Number, default: 0 },
+    coupon: { type: String, default: "" },
     delivery: Number,
     total: Number,
     payment: String,

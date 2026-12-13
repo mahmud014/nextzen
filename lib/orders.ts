@@ -15,6 +15,7 @@ export interface Order {
   items: OrderItem[];
   subtotal: number;
   discount?: number;
+  coupon?: string;
   delivery: number;
   total: number;
   payment: string;

@@ -28,6 +28,7 @@ export async function GET() {
           items: x.items,
           subtotal: x.subtotal,
           discount: x.discount ?? 0,
+          coupon: x.coupon ?? "",
           delivery: x.delivery,
           total: x.total,
           payment: x.payment,

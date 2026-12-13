@@ -39,6 +39,32 @@ const statusColor: Record<string, string> = {
   Cancelled: "bg-rose-100 text-rose-800",
 };
 
+const STR: Record<string, { en: string; bn: string }> = {
+  dashboard: { en: "Dashboard", bn: "ড্যাশবোর্ড" },
+  products: { en: "Products", bn: "পণ্য" },
+  orders: { en: "Orders", bn: "অর্ডার" },
+  customers: { en: "Customers", bn: "গ্রাহক" },
+  inventory: { en: "Inventory", bn: "মজুদ" },
+  analytics: { en: "Analytics", bn: "বিশ্লেষণ" },
+  coupons: { en: "Coupons", bn: "কুপন" },
+  settings: { en: "Settings", bn: "সেটিংস" },
+  revenue: { en: "Total Revenue", bn: "মোট আয়" },
+  ordersReceived: { en: "Orders Received", bn: "মোট অর্ডার" },
+  regCustomers: { en: "Registered Customers", bn: "নিবন্ধিত গ্রাহক" },
+  pointsIssued: { en: "TechPoints Issued", bn: "দেওয়া TechPoints" },
+  recentOrders: { en: "Recent Orders", bn: "সাম্প্রতিক অর্ডার" },
+  viewAll: { en: "View All", bn: "সব দেখো" },
+  topSelling: { en: "Top Selling Products", bn: "সবচেয়ে বেশি বিক্রিত পণ্য" },
+  pending: { en: "pending fulfillment", bn: "টি অপেক্ষমাণ" },
+  addProduct: { en: "Add Product", bn: "পণ্য যোগ করো" },
+  liveStore: { en: "Live Store", bn: "লাইভ দোকান" },
+  notifications: { en: "Notifications", bn: "নোটিফিকেশন" },
+  searchPh: { en: "Search SKU, customer, or order #...", bn: "SKU, গ্রাহক বা অর্ডার # খুঁজুন..." },
+  logoutQ: { en: "Log out of admin?", bn: "Admin থেকে logout করবে?" },
+  logoutYes: { en: "Yes, log out", bn: "হ্যাঁ, logout করো" },
+  cancel: { en: "Cancel", bn: "বাতিল" },
+};
+
 const NAV: { id: View; label: string; path: string }[] = [
   { id: "dashboard", label: "Dashboard", path: "M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" },
   { id: "products", label: "Products", path: "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" },
@@ -63,6 +89,18 @@ export default function AdminApp() {
   const [editing, setEditing] = useState<AdminProduct | null>(null);
   const [showProductForm, setShowProductForm] = useState(false);
   const [couponForm, setCouponForm] = useState({ code: "", type: "percent", value: "", minSubtotal: "0" });
+  const [lang, setLang] = useState<"en" | "bn">("en");
+  const [logoutConfirm, setLogoutConfirm] = useState(false);
+  const [pwForm, setPwForm] = useState({ current: "", next: "", confirm: "" });
+  const t = (k: string) => STR[k]?.[lang] ?? k;
+  useEffect(() => {
+    const saved = window.localStorage.getItem("nextzen-admin-lang");
+    if (saved === "bn" || saved === "en") setLang(saved);
+  }, []);
+  const switchLang = (l: "en" | "bn") => {
+    setLang(l);
+    window.localStorage.setItem("nextzen-admin-lang", l);
+  };
   const session = typeof window !== "undefined" ? getSession() : null;
 
   useEffect(() => {
@@ -336,6 +374,33 @@ export default function AdminApp() {
 
   return (
     <div className="flex h-screen overflow-hidden font-sans text-slate-800 antialiased">
+      {logoutConfirm && (
+        <div className="fixed inset-0 z-[60] bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center">
+            <div className="text-4xl mb-3">👋</div>
+            <h3 className="font-bold text-slate-900 text-lg">{t("logoutQ")}</h3>
+            <p className="text-sm text-slate-500 mt-1">
+              {lang === "bn" ? "আবার ঢুকতে admin email আর password লাগবে।" : "You will need the admin email and password to sign in again."}
+            </p>
+            <div className="flex gap-3 mt-5">
+              <button
+                type="button"
+                onClick={() => setLogoutConfirm(false)}
+                className="flex-1 border border-slate-200 rounded-lg py-2.5 text-sm font-semibold hover:bg-slate-50"
+              >
+                {t("cancel")}
+              </button>
+              <button
+                type="button"
+                onClick={() => { logout(); router.push("/login"); }}
+                className="flex-1 bg-rose-500 hover:bg-rose-600 text-white rounded-lg py-2.5 text-sm font-semibold"
+              >
+                {t("logoutYes")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {sidebarOpen && (
         <button
           type="button"
@@ -372,7 +437,7 @@ export default function AdminApp() {
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path d={item.path} strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
               </svg>
-              <span className="flex-1 text-left">{item.label}</span>
+              <span className="flex-1 text-left">{t(item.id)}</span>
               {item.id === "products" && (
                 <span className="text-xs bg-slate-800 text-slate-300 py-0.5 px-2 rounded-full border border-slate-700">{PRODUCTS.length}</span>
               )}
@@ -397,20 +462,20 @@ export default function AdminApp() {
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
             </svg>
-            <span className="flex-1 text-left">Analytics</span>
+            <span className="flex-1 text-left">{t("analytics")}</span>
           </button>
           <button type="button" onClick={() => { setView("coupons"); setSidebarOpen(false); }} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${view === "coupons" ? "bg-brand-500 text-white font-medium shadow-md shadow-brand-500/20" : "text-slate-300 hover:text-white hover:bg-slate-800/80"}`}>
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
             </svg>
-            <span className="flex-1 text-left">Coupons</span>
+            <span className="flex-1 text-left">{t("coupons")}</span>
           </button>
           <button type="button" onClick={() => { setView("settings"); setSidebarOpen(false); }} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${view === "settings" ? "bg-brand-500 text-white font-medium shadow-md shadow-brand-500/20" : "text-slate-300 hover:text-white hover:bg-slate-800/80"}`}>
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
               <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
             </svg>
-            <span className="flex-1 text-left">Settings</span>
+            <span className="flex-1 text-left">{t("settings")}</span>
           </button>
         </nav>
 
@@ -427,10 +492,7 @@ export default function AdminApp() {
               aria-label="Logout"
               title="Logout"
               className="text-slate-300 hover:text-rose-400 p-1 rounded"
-              onClick={() => {
-                logout();
-                router.push("/login");
-              }}
+              onClick={() => setLogoutConfirm(true)}
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
@@ -454,11 +516,11 @@ export default function AdminApp() {
               </svg>
             </button>
             <div className="min-w-0">
-            <h1 className="text-xl font-bold text-slate-900 capitalize">{view}</h1>
+            <h1 className="text-xl font-bold text-slate-900">{t(view)}</h1>
             <div className="hidden sm:flex items-center gap-2 mt-0.5">
               <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 ring-4 ring-emerald-100" />
               <span className="text-xs font-medium text-slate-500">
-                Live Store: <span className="text-slate-700 font-semibold">nextzen-omega.vercel.app</span> (Operational)
+                {t("liveStore")}: <span className="text-slate-700 font-semibold">nextzen-omega.vercel.app</span>
               </span>
             </div>
             </div>
@@ -474,12 +536,16 @@ export default function AdminApp() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-3 py-2 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all"
-                placeholder="Search SKU, customer, or order #..."
+                placeholder={t("searchPh")}
                 type="text"
               />
             </div>
+            <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden text-xs font-bold">
+              <button type="button" onClick={() => switchLang("en")} className={`px-2.5 py-2 ${lang === "en" ? "bg-brand-500 text-white" : "text-slate-600 hover:bg-slate-50"}`}>EN</button>
+              <button type="button" onClick={() => switchLang("bn")} className={`px-2.5 py-2 ${lang === "bn" ? "bg-brand-500 text-white" : "text-slate-600 hover:bg-slate-50"}`}>বাংলা</button>
+            </div>
             <Link href="/" target="_blank" className="hidden lg:flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 border border-slate-200 rounded-lg hover:bg-slate-50 transition">
-              <span>Live Store</span>
+              <span>{t("liveStore")}</span>
             </Link>
             <div className="relative">
             <button
@@ -500,7 +566,7 @@ export default function AdminApp() {
             {notifOpen && (
               <div className="absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] max-w-80 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden">
                 <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-                  <span className="text-sm font-bold text-slate-900">Notifications</span>
+                  <span className="text-sm font-bold text-slate-900">{t("notifications")}</span>
                   {stats.pending > 0 && (
                     <span className="text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
                       {stats.pending} pending order{stats.pending > 1 ? "s" : ""}
@@ -562,7 +628,7 @@ export default function AdminApp() {
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path d="M12 4v16m8-8H4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
               </svg>
-              <span className="hidden sm:inline">Add Product</span>
+              <span className="hidden sm:inline">{t("addProduct")}</span>
             </button>
           </div>
         </header>
@@ -582,22 +648,69 @@ export default function AdminApp() {
           {view === "dashboard" && (
             <>
               <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {kpi("Total Revenue", taka(stats.revenue), "All non-cancelled orders", "bg-gradient-to-r from-brand-500 to-amber-500")}
-                {kpi("Orders Received", String(stats.orders), `${stats.pending} pending fulfillment`, "bg-blue-500")}
-                {kpi("Registered Customers", String(stats.customers), "Accounts in database", "bg-emerald-500")}
-                {kpi("TechPoints Issued", stats.points.toLocaleString("en-IN"), "Customer points balance", "bg-purple-500")}
+                {kpi(t("revenue"), taka(stats.revenue), lang === "bn" ? "বাতিল ছাড়া সব অর্ডার" : "All non-cancelled orders", "bg-gradient-to-r from-brand-500 to-amber-500")}
+                {kpi(t("ordersReceived"), String(stats.orders), `${stats.pending} ${t("pending")}`, "bg-blue-500")}
+                {kpi(t("regCustomers"), String(stats.customers), lang === "bn" ? "ডাটাবেসের অ্যাকাউন্ট" : "Accounts in database", "bg-emerald-500")}
+                {kpi(t("pointsIssued"), stats.points.toLocaleString("en-IN"), lang === "bn" ? "গ্রাহকদের points ব্যালান্স" : "Customer points balance", "bg-purple-500")}
+              </section>
+              <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
+                  <h3 className="font-bold text-slate-900 pb-4">
+                    {lang === "bn" ? "শেষ ৭ দিনের আয়" : "Revenue — Last 7 Days"}
+                  </h3>
+                  <div className="flex items-end gap-3 h-36">
+                    {last7.map((d, i) => (
+                      <div key={i} className="flex-1 flex flex-col items-center gap-2">
+                        <span className="text-[11px] font-bold text-slate-700">{d.revenue ? taka(d.revenue) : ""}</span>
+                        <div
+                          className="w-full max-w-14 rounded-t-lg bg-gradient-to-t from-brand-600 to-orange-400"
+                          style={{ height: `${Math.max(4, (d.revenue / maxDay) * 95)}px` }}
+                        />
+                        <span className="text-[11px] text-slate-400">{d.label} • {d.count}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
+                  <h3 className="font-bold text-slate-900 pb-3">
+                    {lang === "bn" ? "অপেক্ষমাণ অর্ডার" : "Pending Orders"} ({stats.pending})
+                  </h3>
+                  {(orders ?? []).filter((o) => o.status === "Processing").slice(0, 4).map((o) => (
+                    <button
+                      key={o.id}
+                      type="button"
+                      onClick={() => setView("orders")}
+                      className="w-full text-left py-2 border-b border-slate-50 last:border-0 hover:bg-slate-50 rounded-lg px-2 transition"
+                    >
+                      <div className="text-sm font-bold text-slate-900">#{o.id} — {taka(o.total)}</div>
+                      <div className="text-[11px] text-slate-400">{o.name} • {o.payment}</div>
+                    </button>
+                  ))}
+                  {stats.pending === 0 && (
+                    <p className="text-sm text-slate-400 py-4">
+                      {lang === "bn" ? "কোনো অপেক্ষমাণ অর্ডার নেই 🎉" : "No pending orders 🎉"}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setView("orders")}
+                    className="mt-3 w-full bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold py-2.5 rounded-lg transition"
+                  >
+                    {lang === "bn" ? "সব অর্ডার দেখো" : "View all orders"}
+                  </button>
+                </div>
               </section>
               <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
                 <div className="flex items-center justify-between pb-3">
-                  <h3 className="font-bold text-slate-900">Recent Orders</h3>
+                  <h3 className="font-bold text-slate-900">{t("recentOrders")}</h3>
                   <button type="button" onClick={() => setView("orders")} className="text-xs font-medium text-brand-600 hover:text-brand-700">
-                    View All
+                    {t("viewAll")}
                   </button>
                 </div>
                 {orderTable((orders ?? []).slice(0, 5), false)}
               </section>
               <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
-                <h3 className="font-bold text-slate-900 pb-3">Top Selling Products</h3>
+                <h3 className="font-bold text-slate-900 pb-3">{t("topSelling")}</h3>
                 {topProducts.length === 0 ? (
                   <p className="text-sm text-slate-400 py-4">No sales yet — orders will appear here.</p>
                 ) : (
@@ -850,7 +963,12 @@ export default function AdminApp() {
           )}
           {view === "coupons" && (
             <section className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
-              <h3 className="font-bold text-slate-900 pb-4">Coupons ({coupons.length})</h3>
+              <h3 className="font-bold text-slate-900 pb-1">{t("coupons")} ({coupons.length})</h3>
+              <p className="text-xs text-slate-400 pb-4">
+                {lang === "bn"
+                  ? `মোট ${coupons.length}টা coupon, ${coupons.filter((c) => c.active).length}টা active • মোট ${(orders ?? []).filter((o) => (o as { coupon?: string }).coupon).length} বার ব্যবহার হয়েছে • মোট discount ${taka((orders ?? []).reduce((a, o) => a + (o.discount ?? 0), 0))}`
+                  : `${coupons.length} coupons, ${coupons.filter((c) => c.active).length} active • used ${(orders ?? []).filter((o) => (o as { coupon?: string }).coupon).length} times • total discount ${taka((orders ?? []).reduce((a, o) => a + (o.discount ?? 0), 0))}`}
+              </p>
               <form onSubmit={saveCoupon} className="border border-orange-200 bg-orange-50/50 rounded-xl p-4 mb-5 grid grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                 <div>
                   <label className="text-[11px] font-bold text-slate-500 uppercase">Coupon code *</label>
@@ -883,6 +1001,11 @@ export default function AdminApp() {
                       <div className="text-xs text-slate-500 mt-0.5">
                         {c.type === "percent" ? `${c.value}% off` : `${taka(c.value)} off`}
                         {c.minSubtotal > 0 ? ` • min order ${taka(c.minSubtotal)}` : ""}
+                        {" • "}
+                        <span className="font-bold text-slate-700">
+                          {(orders ?? []).filter((o) => (o as { coupon?: string }).coupon === c.code).length}
+                          {lang === "bn" ? " বার ব্যবহার হয়েছে" : " times used"}
+                        </span>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -899,10 +1022,6 @@ export default function AdminApp() {
                   <p className="text-sm text-slate-400 py-6 text-center">Loading coupons…</p>
                 )}
               </div>
-              <p className="text-xs text-slate-400 pt-4">
-                Mot discount dewa hoyeche: {taka((orders ?? []).reduce((a, o) => a + (o.discount ?? 0), 0))} •{" "}
-                {(orders ?? []).filter((o) => (o.discount ?? 0) > 0).length} order-e coupon use hoyeche
-              </p>
             </section>
           )}
 
@@ -938,6 +1057,63 @@ export default function AdminApp() {
                   </span>
                 </div>
               </form>
+
+              <div className="border-t border-slate-100 mt-6 pt-5">
+                <h4 className="font-bold text-slate-900 pb-1">
+                  {lang === "bn" ? "Admin password বদলাও" : "Change admin password"}
+                </h4>
+                <p className="text-xs text-slate-400 pb-4">
+                  {lang === "bn"
+                    ? "নতুন password এখান থেকে বসালে পুরনোটা আর কাজ করবে না।"
+                    : "Setting a new password here disables the old one."}
+                </p>
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (pwForm.next !== pwForm.confirm) {
+                      flashNotice(lang === "bn" ? "নতুন password দুইবার এক হয়নি" : "New passwords do not match");
+                      return;
+                    }
+                    const r = await fetch("/api/admin/change-password", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ current: pwForm.current, next: pwForm.next }),
+                    });
+                    const d = await r.json().catch(() => ({}));
+                    if (!r.ok) {
+                      flashNotice(d.error ?? "Password change failed");
+                      return;
+                    }
+                    setPwForm({ current: "", next: "", confirm: "" });
+                    flashNotice(lang === "bn" ? "Password বদলে গেছে — পরের login-এ নতুনটা লাগবে" : "Password changed — use the new one next login");
+                  }}
+                  className="grid grid-cols-1 sm:grid-cols-3 gap-4"
+                >
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">
+                      {lang === "bn" ? "বর্তমান password" : "Current password"}
+                    </label>
+                    <input type="password" required value={pwForm.current} onChange={(e) => setPwForm({ ...pwForm, current: e.target.value })} className="mt-1 w-full text-sm border border-slate-200 rounded-lg px-3 py-2.5 bg-white" />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">
+                      {lang === "bn" ? "নতুন password (কমপক্ষে ৮ অক্ষর)" : "New password (min 8 chars)"}
+                    </label>
+                    <input type="password" required minLength={8} value={pwForm.next} onChange={(e) => setPwForm({ ...pwForm, next: e.target.value })} className="mt-1 w-full text-sm border border-slate-200 rounded-lg px-3 py-2.5 bg-white" />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">
+                      {lang === "bn" ? "নতুন password আবার" : "Confirm new password"}
+                    </label>
+                    <input type="password" required minLength={8} value={pwForm.confirm} onChange={(e) => setPwForm({ ...pwForm, confirm: e.target.value })} className="mt-1 w-full text-sm border border-slate-200 rounded-lg px-3 py-2.5 bg-white" />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <button type="submit" className="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-6 py-2.5 rounded-lg transition">
+                      {lang === "bn" ? "Password বদলাও" : "Change password"}
+                    </button>
+                  </div>
+                </form>
+              </div>
             </section>
           )}
         </main>

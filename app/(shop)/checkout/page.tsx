@@ -101,6 +101,7 @@ export default function CheckoutPage() {
       })),
       subtotal,
       discount,
+      coupon: appliedCoupon,
       delivery: shipping,
       total,
       payment: paymentLabel,
